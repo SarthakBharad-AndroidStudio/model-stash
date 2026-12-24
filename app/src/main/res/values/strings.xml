@@ -10,6 +10,7 @@
     <string name="nav_dashboard">Home</string>
     <string name="nav_catalogue">Catalogue</string>
     <string name="nav_wishlist">Wishlist</string>
+    <string name="nav_diary">Diary</string>
     <string name="add_model">Add model</string>
     <string name="add_to_wishlist">Add to wishlist</string>
 
@@ -20,12 +21,8 @@
     <string name="appearance_system">Follow system</string>
 
     <!-- Dashboard -->
-    <string name="your_stash">Your stash</string>
-    <plurals name="models_in_stash">
-        <item quantity="one">model catalogued</item>
-        <item quantity="other">models catalogued</item>
-    </plurals>
     <string name="progress_line">%1$d built · %2$d on the bench</string>
+    <string name="stat_models">Models</string>
     <string name="stat_brands">Brands</string>
     <string name="stat_top_scale">Top scale</string>
     <string name="stat_recent">Last 30 days</string>
@@ -53,6 +50,7 @@
     <string name="sort_newest">Newest</string>
     <string name="sort_scale">Scale</string>
     <string name="sort_price">Price</string>
+    <string name="sort_button">Sort: %1$s</string>
     <string name="filter_all">All</string>
     <plurals name="catalogue_total">
         <item quantity="one">You own %1$d model</item>
@@ -121,7 +119,12 @@
 
     <!-- Detail -->
     <string name="title_details">Model details</string>
-    <string name="added_on">Added on %1$s</string>
+    <string name="fact_status">Status</string>
+    <string name="fact_build_time">Build time</string>
+    <string name="fact_so_far">On the bench for</string>
+    <string name="fact_price">Price</string>
+    <string name="fact_added">Added</string>
+    <string name="fact_not_set">Not set</string>
     <string name="kit_number_chip">#%1$s</string>
     <string name="description_label">About this kit</string>
     <string name="view_on_scalemates">View on Scalemates</string>
@@ -263,11 +266,6 @@
     <string name="diary_card_started">Started %1$s · day %2$d</string>
     <string name="diary_card_finished">%1$s · %2$s</string>
     <string name="diary_card_finished_only">Finished %1$s</string>
-    <string name="diary_detail_started">Started %1$s · on the bench for %2$s</string>
-    <string name="diary_detail_started_unknown">On the bench · start date not set</string>
-    <string name="diary_detail_finished">Started %1$s · finished %2$s · built in %3$s</string>
-    <string name="diary_detail_finished_only">Finished %1$s</string>
-    <string name="diary_detail_finished_unknown">Completed · dates not set</string>
     <string name="diary_started_hint">Started</string>
     <string name="diary_finished_hint">Finished</string>
     <string name="diary_clear_date">Clear date</string>
@@ -277,19 +275,6 @@
     <string name="diary_form_so_far">On the bench for %1$s</string>
     <string name="diary_error_dates">The finish can\'t be before the start, or in the future</string>
     <string name="diary_empty">Nothing here yet. Set a kit to On the bench when you start building it, and to Completed when it\'s done: every start and finish lands here.</string>
-    <string name="diary_summary_counts">%1$s · %2$s · %3$s</string>
-    <plurals name="diary_summary_finished">
-        <item quantity="one">%d finished</item>
-        <item quantity="other">%d finished</item>
-    </plurals>
-    <plurals name="diary_summary_started">
-        <item quantity="one">%d started</item>
-        <item quantity="other">%d started</item>
-    </plurals>
-    <plurals name="diary_summary_bench">
-        <item quantity="one">%d on the bench</item>
-        <item quantity="other">%d on the bench</item>
-    </plurals>
     <string name="diary_summary_average">Average build: %1$s</string>
     <plurals name="diary_month_count">
         <item quantity="one">%d entry</item>

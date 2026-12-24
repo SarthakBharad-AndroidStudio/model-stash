@@ -34,4 +34,11 @@
     <color name="c_owned_container">#123A3A</color>
 
     <color name="c_scrim_start">#00010736</color>
+    <!-- The same fade part-way down (behind the title) and at the top (behind the toolbar icons) -->
+    <color name="c_scrim_mid">#E0010736</color>
+    <color name="c_scrim_top">#D9010736</color>
+
+    <!-- Hairlines: the edge of a cover, and lines between rows. The text colour, mostly see-through. -->
+    <color name="c_cover_stroke">#2EFCF1D0</color>
+    <color name="c_hairline">#1FFCF1D0</color>
 </resources>

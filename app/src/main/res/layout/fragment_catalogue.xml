@@ -11,7 +11,7 @@
         style="@style/Widget.ModelStash.SearchField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="4dp"
         app:endIconMode="clear_text"
         app:hintEnabled="false"
@@ -26,117 +26,82 @@
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1"
-            android:minHeight="56dp"
+            android:minHeight="48dp"
             android:paddingTop="0dp"
             android:paddingBottom="0dp" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Sort order -->
-    <HorizontalScrollView
+    <!-- Build stage. The order matches BuildStatus: All, then stages 0, 1, 2 -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabs_stage"
+        style="@style/Widget.ModelStash.Tabs"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:clipToPadding="false"
-        android:paddingHorizontal="20dp"
-        android:scrollbars="none">
+        android:layout_height="44dp"
+        android:layout_marginTop="4dp">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chips_sort"
+        <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:text="@string/filter_all" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_sort_name"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/sort_name" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_sort_newest"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/sort_newest" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_sort_scale"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/sort_scale" />
-
-            <!-- Most expensive first; kits without a price go last -->
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_sort_price"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/sort_price" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    <!-- Build stage -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:clipToPadding="false"
-        android:paddingHorizontal="20dp"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chips_stage"
+        <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:text="@string/status_unbuilt" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_stage_all"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/filter_all" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/status_in_build" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_stage_unbuilt"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/status_unbuilt" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/status_completed" />
+    </com.google.android.material.tabs.TabLayout>
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_stage_in_build"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/status_in_build" />
+    <View style="@style/Widget.ModelStash.Hairline" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_stage_completed"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/status_completed" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+    <!-- "You own 8 models" on the left, the sort order on the right -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="4dp">
 
-    <!-- The answer to "do I own this?" -->
+        <TextView
+            android:id="@+id/text_total"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_sort"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSurface"
+            app:icon="@drawable/ic_sort"
+            app:iconSize="18dp"
+            app:iconTint="?attr/colorOnSurface" />
+    </LinearLayout>
+
+    <!-- The answer to "do I own this?", shown while you search -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="8dp"
-        android:stateListAnimator="@null"
-        app:cardCornerRadius="16dp">
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:strokeWidth="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -179,10 +144,9 @@
         android:id="@+id/list_models"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
         android:layout_weight="1"
         android:clipToPadding="false"
         android:layoutAnimation="@anim/list_enter"
-        android:paddingHorizontal="14dp"
-        android:paddingBottom="104dp" />
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="24dp" />
 </LinearLayout>

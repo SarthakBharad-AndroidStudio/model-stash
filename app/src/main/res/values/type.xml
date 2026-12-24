@@ -2,7 +2,7 @@
 <!--
     Typography.
       Tanker  - the app name only
-      Boska   - headings and sub-headings (Display, Headline, Title Large/Medium)
+      Excon   - headings and sub-headings (Bold for titles, Medium for smaller headings)
       Satoshi - everything else (body, labels, buttons, fields)
     Sizes follow Material 3; only the fonts and spacing change.
 -->
@@ -15,37 +15,38 @@
     </style>
 
     <style name="TextAppearance.ModelStash.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
-        <item name="fontFamily">@font/quilon_semibold</item>
-        <item name="android:fontFamily">@font/quilon_semibold</item>
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
     </style>
     <style name="TextAppearance.ModelStash.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
-        <item name="fontFamily">@font/quilon_semibold</item>
-        <item name="android:fontFamily">@font/quilon_semibold</item>
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
     </style>
     <style name="TextAppearance.ModelStash.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
-        <item name="fontFamily">@font/quilon_semibold</item>
-        <item name="android:fontFamily">@font/quilon_semibold</item>
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
     </style>
     <style name="TextAppearance.ModelStash.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="fontFamily">@font/quilon_semibold</item>
-        <item name="android:fontFamily">@font/quilon_semibold</item>
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
     </style>
     <style name="TextAppearance.ModelStash.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="fontFamily">@font/quilon_semibold</item>
-        <item name="android:fontFamily">@font/quilon_semibold</item>
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
     </style>
     <style name="TextAppearance.ModelStash.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="fontFamily">@font/quilon_semibold</item>
-        <item name="android:fontFamily">@font/quilon_semibold</item>
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
     </style>
     <style name="TextAppearance.ModelStash.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="fontFamily">@font/quilon_medium</item>
-        <item name="android:fontFamily">@font/quilon_medium</item>
-        <item name="android:textSize">22sp</item>
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.ModelStash.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="fontFamily">@font/quilon_medium</item>
-        <item name="android:fontFamily">@font/quilon_medium</item>
+        <item name="fontFamily">@font/excon_medium</item>
+        <item name="android:fontFamily">@font/excon_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
@@ -86,5 +87,28 @@
         <item name="android:fontFamily">@font/satoshi_bold</item>
         <item name="android:letterSpacing">0.14</item>
         <item name="android:textAllCaps">true</item>
+    </style>
+
+    <!-- Kit name under a cover: small and bold, so the box art does the talking -->
+    <style name="TextAppearance.ModelStash.CoverTitle" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/satoshi_bold</item>
+        <item name="android:fontFamily">@font/satoshi_bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Scale, price and dates under a cover -->
+    <style name="TextAppearance.ModelStash.CoverMeta" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/satoshi_medium</item>
+        <item name="android:fontFamily">@font/satoshi_medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- The numbers in the stats row on Home and in the diary -->
+    <style name="TextAppearance.ModelStash.Stat" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/excon_bold</item>
+        <item name="android:fontFamily">@font/excon_bold</item>
+        <item name="android:textSize">22sp</item>
     </style>
 </resources>

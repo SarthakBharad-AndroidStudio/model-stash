@@ -43,4 +43,11 @@
 
     <!-- Fade under the detail photo: transparent to the background colour -->
     <color name="c_scrim_start">#00FBF6E9</color>
+    <!-- The same fade part-way down (behind the title) and at the top (behind the toolbar icons) -->
+    <color name="c_scrim_mid">#E0FBF6E9</color>
+    <color name="c_scrim_top">#D9FBF6E9</color>
+
+    <!-- Hairlines: the edge of a cover, and lines between rows. The text colour, mostly see-through. -->
+    <color name="c_cover_stroke">#26010736</color>
+    <color name="c_hairline">#1F010736</color>
 </resources>

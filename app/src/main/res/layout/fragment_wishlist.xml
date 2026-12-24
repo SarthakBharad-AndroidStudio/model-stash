@@ -10,9 +10,9 @@
         android:id="@+id/text_wishlist_count"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp"
-        android:textAppearance="@style/TextAppearance.ModelStash.Overline"
+        android:textAppearance="@style/TextAppearance.ModelStash.LabelMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:visibility="gone" />
 
@@ -20,12 +20,12 @@
         android:id="@+id/list_wishlist"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
         android:clipToPadding="false"
         android:layoutAnimation="@anim/list_enter"
-        android:paddingHorizontal="14dp"
-        android:paddingBottom="104dp" />
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="24dp" />
 
     <!-- Shown instead of the grid while the wishlist is empty -->
     <LinearLayout

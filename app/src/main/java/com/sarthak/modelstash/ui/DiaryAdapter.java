@@ -31,7 +31,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * The diary page: a summary card for this year, then a month heading and one line
+ * The diary page: a summary of this year, then a month heading and one line
  * per start or finish, newest first. Like a film diary, but for kits.
  */
 class DiaryAdapter extends ListAdapter<DiaryAdapter.Row, RecyclerView.ViewHolder> {
@@ -165,11 +165,10 @@ class DiaryAdapter extends ListAdapter<DiaryAdapter.Row, RecyclerView.ViewHolder
         BuildDiary.YearSummary s = row.summary;
         h.year.setText(String.valueOf(s.year));
         h.empty.setVisibility(row.empty ? View.VISIBLE : View.GONE);
-        h.counts.setVisibility(row.empty ? View.GONE : View.VISIBLE);
-        h.counts.setText(context.getString(R.string.diary_summary_counts,
-                context.getResources().getQuantityString(R.plurals.diary_summary_finished, s.finished, s.finished),
-                context.getResources().getQuantityString(R.plurals.diary_summary_started, s.started, s.started),
-                context.getResources().getQuantityString(R.plurals.diary_summary_bench, s.onTheBench, s.onTheBench)));
+        h.numbers.setVisibility(row.empty ? View.GONE : View.VISIBLE);
+        h.finished.setText(String.valueOf(s.finished));
+        h.started.setText(String.valueOf(s.started));
+        h.bench.setText(String.valueOf(s.onTheBench));
         boolean average = !row.empty && s.averageDays != null;
         h.average.setVisibility(average ? View.VISIBLE : View.GONE);
         if (average) {
@@ -210,14 +209,20 @@ class DiaryAdapter extends ListAdapter<DiaryAdapter.Row, RecyclerView.ViewHolder
 
     static final class SummaryHolder extends RecyclerView.ViewHolder {
         final TextView year;
-        final TextView counts;
+        final View numbers;
+        final TextView finished;
+        final TextView started;
+        final TextView bench;
         final TextView average;
         final TextView empty;
 
         SummaryHolder(View v) {
             super(v);
             year = v.findViewById(R.id.text_year);
-            counts = v.findViewById(R.id.text_year_counts);
+            numbers = v.findViewById(R.id.group_year);
+            finished = v.findViewById(R.id.text_year_finished);
+            started = v.findViewById(R.id.text_year_started);
+            bench = v.findViewById(R.id.text_year_bench);
             average = v.findViewById(R.id.text_year_average);
             empty = v.findViewById(R.id.text_empty);
         }

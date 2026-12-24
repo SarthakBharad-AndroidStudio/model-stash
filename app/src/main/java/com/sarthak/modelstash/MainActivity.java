@@ -3,7 +3,6 @@ package com.sarthak.modelstash;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -18,7 +17,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
@@ -35,13 +33,12 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.sarthak.modelstash.ui.AddEditModelActivity;
 import com.sarthak.modelstash.ui.CatalogueFragment;
 import com.sarthak.modelstash.ui.DashboardFragment;
 import com.sarthak.modelstash.ui.DataTaskViewModel;
-import com.sarthak.modelstash.ui.DiaryActivity;
+import com.sarthak.modelstash.ui.DiaryFragment;
 import com.sarthak.modelstash.ui.MainViewModel;
 import com.sarthak.modelstash.ui.UndoDeleteSnackbar;
 import com.sarthak.modelstash.ui.WishlistFragment;
@@ -55,9 +52,10 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Home screen: toolbar with logo, the current tab, the "Add model" button and the bottom bar.
+ * Home screen: toolbar with logo, the current tab, and the bottom bar with the + button in
+ * its middle. Four tabs: Home, Catalogue, Wishlist and Diary.
  *
- * Back on the Catalogue or Wishlist tab returns to Home; back on Home closes the app.
+ * Back on any tab but Home returns to Home; back on Home closes the app.
  * A new tab wipes in over the old one from the side it sits on in the bottom bar,
  * and tapping the tab you're already on scrolls it back to the top.
  */
@@ -71,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
     /**
      * Multi-select on the Catalogue and Wishlist tabs: while kits are selected the
      * toolbar turns into a selection bar ("3 selected" with actions), the + button
-     * hides, and back clears the selection. The tab supplies the actions.
+     * is switched off, and back clears the selection. The tab supplies the actions.
      */
     public interface SelectionActions {
         void onCreateMenu(Menu menu);
@@ -83,9 +81,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private BottomNavigationView bottomNav;
-    private ExtendedFloatingActionButton fab;
+    /** The whole bottom bar; messages appear just above it. */
+    private View bottomBar;
+    private View addButton;
     private AppBarLayout appBar;
-    /** The tab on screen: R.id.nav_dashboard, nav_catalogue or nav_wishlist. */
+    /** The tab on screen: R.id.nav_dashboard, nav_catalogue, nav_wishlist or nav_diary. */
     @IdRes
     private int currentTab = R.id.nav_dashboard;
     /** True while the Wishlist tab is showing: the + button then adds a wanted kit. */
@@ -180,8 +180,9 @@ public class MainActivity extends AppCompatActivity {
         getSupportActionBar().setDisplayShowTitleEnabled(false); // our own logo + title are in the layout
 
         appBar = findViewById(R.id.app_bar);
-        fab = findViewById(R.id.fab_add);
-        fab.setOnClickListener(v -> openAddScreen(onWishlistTab));
+        bottomBar = findViewById(R.id.bottom_bar);
+        addButton = findViewById(R.id.button_add);
+        addButton.setOnClickListener(v -> openAddScreen(onWishlistTab));
 
         getOnBackPressedDispatcher().addCallback(this, backToHome);
         getOnBackPressedDispatcher().addCallback(this, endSelectionOnBack); // added later = asked first
@@ -197,10 +198,14 @@ public class MainActivity extends AppCompatActivity {
         dataTasks.events().observe(this, this::onDataEvent);
 
         // "Deleted … UNDO" after deleting a kit (here, on its page, or several at once).
-        UndoDeleteSnackbar.attach(this, findViewById(R.id.main), fab);
+        UndoDeleteSnackbar.attach(this, findViewById(R.id.main), bottomBar);
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(solidTabs, false);
 
         bottomNav = findViewById(R.id.bottom_nav);
+        View emptySlot = bottomNav.findViewById(R.id.nav_add); // under the + button: nothing for TalkBack to read
+        if (emptySlot != null) {
+            emptySlot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
         bottomNav.setOnItemSelectedListener(item -> {
             Haptics.tick(bottomNav);
             showTab(item.getItemId());
@@ -214,7 +219,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             // After rotation the FragmentManager restores the fragment itself;
             // only our own notes about which tab it is need restoring.
-            applyTabState(savedInstanceState.getInt(STATE_TAB, R.id.nav_dashboard), false);
+            applyTabState(savedInstanceState.getInt(STATE_TAB, R.id.nav_dashboard));
         }
         if (savedInstanceState == null) {
             handleShortcut(getIntent());
@@ -269,10 +274,6 @@ public class MainActivity extends AppCompatActivity {
             showDataMenu();
             return true;
         }
-        if (item.getItemId() == R.id.action_diary) {
-            DiaryActivity.start(this);
-            return true;
-        }
         return super.onOptionsItemSelected(item);
     }
 
@@ -296,15 +297,6 @@ public class MainActivity extends AppCompatActivity {
                 .putExtra(AddEditModelActivity.EXTRA_WISHLIST, wishlist));
     }
 
-    /** Fragments call this while scrolling: the button shrinks going down and grows going up. */
-    public void onContentScrolled(int dy) {
-        if (dy > 6 && fab.isExtended()) {
-            fab.shrink();
-        } else if (dy < -6 && !fab.isExtended()) {
-            fab.extend();
-        }
-    }
-
     // ---- Tabs ----
 
     private void showTab(@IdRes int itemId) {
@@ -314,6 +306,8 @@ public class MainActivity extends AppCompatActivity {
             fragment = new CatalogueFragment();
         } else if (itemId == R.id.nav_wishlist) {
             fragment = new WishlistFragment();
+        } else if (itemId == R.id.nav_diary) {
+            fragment = new DiaryFragment();
         } else {
             fragment = new DashboardFragment();
         }
@@ -336,10 +330,10 @@ public class MainActivity extends AppCompatActivity {
         transaction.replace(R.id.fragment_container, fragment).commit();
 
         appBar.setExpanded(true, true);
-        applyTabState(itemId, true);
+        applyTabState(itemId);
     }
 
-    /** Position in the bottom bar: Home 0, Catalogue 1, Wishlist 2. */
+    /** Position in the bottom bar: Home 0, Catalogue 1, Wishlist 2, Diary 3. */
     private static int tabIndex(@IdRes int itemId) {
         if (itemId == R.id.nav_catalogue) {
             return 1;
@@ -347,42 +341,21 @@ public class MainActivity extends AppCompatActivity {
         if (itemId == R.id.nav_wishlist) {
             return 2;
         }
+        if (itemId == R.id.nav_diary) {
+            return 3;
+        }
         return 0;
     }
 
-    /** Back-button behaviour, the + button's label and the Wishlist flag for one tab. */
-    private void applyTabState(@IdRes int itemId, boolean animate) {
+    /** Back-button behaviour, what the + button adds, and the Wishlist flag for one tab. */
+    private void applyTabState(@IdRes int itemId) {
         currentTab = itemId;
         onWishlistTab = itemId == R.id.nav_wishlist;
         backToHome.setEnabled(itemId != R.id.nav_dashboard);
-        setFabText(onWishlistTab ? R.string.add_to_wishlist : R.string.add_model, animate);
+        addButton.setContentDescription(getText(onWishlistTab ? R.string.add_to_wishlist : R.string.add_model));
     }
 
-    /**
-     * Changes the + button's label. Instead of the button jumping to its new width,
-     * it shrinks to a circle, swaps the text and grows back out.
-     */
-    private void setFabText(@StringRes int text, boolean animate) {
-        CharSequence wanted = getText(text);
-        if (TextUtils.equals(fab.getText(), wanted)) {
-            fab.extend();
-            return;
-        }
-        if (!animate || !fab.isExtended()) {
-            fab.setText(wanted);
-            fab.extend();
-            return;
-        }
-        fab.shrink(new ExtendedFloatingActionButton.OnChangedCallback() {
-            @Override
-            public void onShrunken(ExtendedFloatingActionButton button) {
-                button.setText(wanted);
-                button.extend();
-            }
-        });
-    }
-
-    /** Smoothly scrolls the visible tab back to its top, and brings the toolbar and + button back. */
+    /** Smoothly scrolls the visible tab back to its top, and brings the toolbar back. */
     private void scrollCurrentTabToTop() {
         Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
         View root = fragment != null ? fragment.getView() : null;
@@ -393,7 +366,6 @@ public class MainActivity extends AppCompatActivity {
             ((NestedScrollView) scrollable).smoothScrollTo(0, 0);
         }
         appBar.setExpanded(true, true);
-        fab.extend();
         Haptics.tick(bottomNav);
     }
 
@@ -446,7 +418,7 @@ public class MainActivity extends AppCompatActivity {
         toolbar.setVisibility(View.GONE);
         selectionToolbar.setVisibility(View.VISIBLE);
         appBar.setExpanded(true, true);
-        fab.hide();
+        setAddEnabled(false);
         endSelectionOnBack.setEnabled(true);
         Haptics.tick(selectionToolbar);
     }
@@ -464,9 +436,15 @@ public class MainActivity extends AppCompatActivity {
         selectionActions = null;
         selectionToolbar.setVisibility(View.GONE);
         toolbar.setVisibility(View.VISIBLE);
-        fab.show();
+        setAddEnabled(true);
         endSelectionOnBack.setEnabled(false);
         actions.onSelectionClosed();
+    }
+
+    /** The + button is dimmed and does nothing while kits are selected. */
+    private void setAddEnabled(boolean enabled) {
+        addButton.setEnabled(enabled);
+        addButton.animate().alpha(enabled ? 1f : 0.35f).setDuration(120).start();
     }
 
     public boolean isSelecting() {
@@ -543,13 +521,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** A short message at the bottom of the home screen (above the + button). */
+    /** A short message at the bottom of the home screen (above the bottom bar). */
     public void showMessage(String message) {
-        Snackbar bar = Snackbar.make(findViewById(R.id.main), message, Snackbar.LENGTH_LONG);
-        if (fab.isShown()) {
-            bar.setAnchorView(fab);
-        }
-        bar.show();
+        Snackbar.make(findViewById(R.id.main), message, Snackbar.LENGTH_LONG)
+                .setAnchorView(bottomBar)
+                .show();
     }
 
     // ---- Appearance ----

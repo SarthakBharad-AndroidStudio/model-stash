@@ -2,6 +2,6 @@
 <!-- Label on a photo tile: dark and see-through, so it reads on any photo in both modes. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <corners android:radius="10dp" />
+    <corners android:radius="4dp" />
     <solid android:color="#B3010736" />
 </shape>

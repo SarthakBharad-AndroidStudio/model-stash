@@ -47,11 +47,6 @@
         </activity>
 
         <activity
-            android:name=".ui.DiaryActivity"
-            android:exported="false"
-            android:label="@string/diary_title" />
-
-        <activity
             android:name=".ui.BrandsActivity"
             android:exported="false"
             android:label="@string/title_brands" />

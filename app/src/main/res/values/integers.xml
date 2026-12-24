@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Covers per row in the Catalogue and Wishlist. Change to 2 for bigger box art. -->
+    <integer name="grid_columns">3</integer>
+</resources>

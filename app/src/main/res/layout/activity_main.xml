@@ -17,7 +17,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?android:attr/colorBackground"
-            app:liftOnScroll="true">
+            app:elevation="0dp"
+            app:liftOnScroll="false">
 
             <!-- Logo + app name in Tanker -->
             <com.google.android.material.appbar.MaterialToolbar
@@ -64,24 +65,34 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-
-        <!-- Shrinks to a round + while you scroll down, grows back when you scroll up -->
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-            android:id="@+id/fab_add"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="20dp"
-            android:text="@string/add_model"
-            app:backgroundTint="?attr/colorPrimary"
-            app:icon="@drawable/ic_add"
-            app:iconTint="?attr/colorOnPrimary"
-            android:textColor="?attr/colorOnPrimary" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottom_nav"
+    <!-- Bottom bar: two tabs, the + button, two tabs. The + sits on top of an empty slot. -->
+    <FrameLayout
+        android:id="@+id/bottom_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:menu="@menu/bottom_nav" />
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottom_nav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:menu="@menu/bottom_nav" />
+
+        <View
+            style="@style/Widget.ModelStash.Hairline"
+            android:layout_gravity="top" />
+
+        <ImageButton
+            android:id="@+id/button_add"
+            android:layout_width="52dp"
+            android:layout_height="40dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_add_button"
+            android:contentDescription="@string/add_model"
+            android:scaleType="center"
+            android:src="@drawable/ic_add"
+            app:tint="?attr/colorOnPrimary" />
+    </FrameLayout>
 </LinearLayout>

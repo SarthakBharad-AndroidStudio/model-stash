@@ -15,8 +15,8 @@ import com.sarthak.modelstash.MainActivity;
 import com.sarthak.modelstash.R;
 
 /**
- * Tab 3: kits you'd like to buy. Same cards as the Catalogue, kept apart from what you own.
- * Hold a card to select several (move to stash, delete).
+ * Tab 3: kits you'd like to buy. Same covers as the Catalogue, kept apart from what you own.
+ * Hold a cover to select several (move to stash, delete).
  */
 public class WishlistFragment extends Fragment {
 
@@ -39,16 +39,11 @@ public class WishlistFragment extends Fragment {
 
         ModelAdapter adapter = new ModelAdapter(R.layout.item_model_grid,
                 (model, photo) -> ModelDetailActivity.start(requireActivity(), model.id, photo));
-        grid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        grid.setLayoutManager(new GridLayoutManager(
+                requireContext(), getResources().getInteger(R.integer.grid_columns)));
         grid.setAdapter(adapter);
         KitSelection kitSelection = new KitSelection(this, adapter, true, savedInstanceState);
         selection = kitSelection;
-        grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                activity.onContentScrolled(dy);
-            }
-        });
 
         view.findViewById(R.id.button_empty_add).setOnClickListener(v -> activity.openAddScreen(true));
 

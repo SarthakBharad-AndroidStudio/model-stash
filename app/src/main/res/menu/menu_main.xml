@@ -2,12 +2,6 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <!-- Export / import the list as CSV -->
-    <!-- Build diary: every start and finish, newest first -->
-    <item
-        android:id="@+id/action_diary"
-        android:icon="@drawable/ic_diary"
-        android:title="@string/diary_title"
-        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_data"
         android:icon="@drawable/ic_import_export"

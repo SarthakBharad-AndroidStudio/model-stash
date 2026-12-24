@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- nav_add only keeps the middle free: the + button in activity_main.xml sits on top of it. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_dashboard"
@@ -6,10 +7,18 @@
         android:title="@string/nav_dashboard" />
     <item
         android:id="@+id/nav_catalogue"
-        android:icon="@drawable/ic_search"
+        android:icon="@drawable/ic_grid"
         android:title="@string/nav_catalogue" />
+    <item
+        android:id="@+id/nav_add"
+        android:enabled="false"
+        android:title="" />
     <item
         android:id="@+id/nav_wishlist"
         android:icon="@drawable/ic_cart"
         android:title="@string/nav_wishlist" />
+    <item
+        android:id="@+id/nav_diary"
+        android:icon="@drawable/ic_diary"
+        android:title="@string/nav_diary" />
 </menu>

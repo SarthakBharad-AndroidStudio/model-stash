@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the toolbar icons on a kit page, so they show up on a white box too. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/c_scrim_start"
+        android:startColor="@color/c_scrim_top"
+        android:type="linear" />
+</shape>

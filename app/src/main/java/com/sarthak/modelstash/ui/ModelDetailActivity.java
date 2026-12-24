@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -13,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,9 +24,7 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.sarthak.modelstash.R;
 import com.sarthak.modelstash.data.ModelKit;
@@ -40,13 +40,15 @@ import com.sarthak.modelstash.util.Price;
 import java.io.File;
 import java.text.DateFormat;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
 /**
- * One model: a swipeable photo carousel that collapses into the toolbar, details
- * below, Edit as a floating button and Delete in the toolbar.
+ * One model: a swipeable photo carousel running edge to edge, fading into the page
+ * with the name on the fade, then a short list of facts (status, dates, price).
+ * Edit and Delete are in the toolbar.
  *
  * The screen wipes in over the list like every other screen (see the theme's
  * windowAnimationStyle). image_photo under the carousel shows the cover, so the
@@ -92,19 +94,14 @@ public class ModelDetailActivity extends AppCompatActivity {
         CollapsingToolbarLayout collapsing = findViewById(R.id.collapsing);
         ImageView photo = findViewById(R.id.image_photo);
         TextView name = findViewById(R.id.text_name);
-        Chip scaleChip = findViewById(R.id.chip_scale);
-        Chip brandChip = findViewById(R.id.chip_brand);
-        Chip numberChip = findViewById(R.id.chip_number);
-        Chip priceChip = findViewById(R.id.chip_price);
-        Chip statusChip = findViewById(R.id.chip_status);
+        TextView subtitle = findViewById(R.id.text_subtitle);
+        View statusRow = findViewById(R.id.row_status);
+        TextView status = findViewById(R.id.text_status);
         TextView added = findViewById(R.id.text_added);
-        TextView buildDates = findViewById(R.id.text_build_dates);
-        View descriptionCard = findViewById(R.id.card_description);
+        View descriptionSection = findViewById(R.id.section_description);
         TextView description = findViewById(R.id.text_description);
         View scalematesButton = findViewById(R.id.button_scalemates);
         MaterialButton moveButton = findViewById(R.id.button_move_to_stash);
-        ExtendedFloatingActionButton editButton = findViewById(R.id.fab_edit);
-        InsetsHelper.liftAboveNavigationBar(editButton);
         InsetsHelper.padForNavigationBar(findViewById(R.id.scroll));
 
 
@@ -130,13 +127,6 @@ public class ModelDetailActivity extends AppCompatActivity {
         repository = ModelRepository.get(this);
         long id = getIntent().getLongExtra(EXTRA_MODEL_ID, 0);
 
-        editButton.setOnClickListener(v -> {
-            if (current != null) {
-                startActivity(new Intent(this, AddEditModelActivity.class)
-                        .putExtra(AddEditModelActivity.EXTRA_MODEL_ID, current.id));
-            }
-        });
-
         // Observing (not loading once) means the screen refreshes after you edit the model.
         repository.observe(id).observe(this, model -> {
             if (model == null) {
@@ -148,34 +138,24 @@ public class ModelDetailActivity extends AppCompatActivity {
             loadHeaderPhoto(photo, model);
             name.setText(model.name);
 
-            scaleChip.setText(model.scale);
-            scaleChip.setVisibility(model.scale != null ? View.VISIBLE : View.GONE);
-            brandChip.setText(model.brand);
-            brandChip.setVisibility(model.brand != null ? View.VISIBLE : View.GONE);
+            String details = subtitle(model);
+            subtitle.setText(details);
+            subtitle.setVisibility(details.isEmpty() ? View.GONE : View.VISIBLE);
 
             // Owned kits carry a build status; wishlist kits don't.
-            statusChip.setVisibility(model.wishlist ? View.GONE : View.VISIBLE);
-            statusChip.setText(BuildStatus.label(model.buildStatus));
-            statusChip.setOnClickListener(v -> chooseStatus(model));
+            statusRow.setVisibility(model.wishlist ? View.GONE : View.VISIBLE);
+            status.setText(BuildStatus.label(model.buildStatus));
+            statusRow.setOnClickListener(v -> chooseStatus(model));
 
-            boolean hasNumber = model.kitNumber != null;
-            numberChip.setText(hasNumber ? getString(R.string.kit_number_chip, model.kitNumber) : "");
-            numberChip.setVisibility(hasNumber ? View.VISIBLE : View.GONE);
+            showBuildDates(model);
+            showFact(R.id.row_price, R.id.text_price,
+                    model.priceCents != null ? Price.format(model.priceCents) : null);
 
-            boolean hasPrice = model.priceCents != null;
-            priceChip.setText(hasPrice ? Price.format(model.priceCents) : "");
-            priceChip.setVisibility(hasPrice ? View.VISIBLE : View.GONE);
-
-            // Build diary: when it was started and finished, and how long it took.
-            String diary = DiaryText.detailLine(this, model, LocalDate.now());
-            buildDates.setText(diary);
-            buildDates.setVisibility(diary.isEmpty() ? View.GONE : View.VISIBLE);
-
-            added.setText(getString(R.string.added_on,
-                    DateFormat.getDateInstance(DateFormat.LONG).format(new Date(model.createdAt))));
+            added.setText(DateFormat.getDateInstance(DateFormat.LONG)
+                    .format(new Date(model.createdAt)));
 
             description.setText(model.description);
-            descriptionCard.setVisibility(model.description != null ? View.VISIBLE : View.GONE);
+            descriptionSection.setVisibility(model.description != null ? View.VISIBLE : View.GONE);
 
             // Only shown when you have added a link yourself; the app never looks one up.
             scalematesButton.setVisibility(model.sourceUrl != null ? View.VISIBLE : View.GONE);
@@ -191,6 +171,50 @@ public class ModelDetailActivity extends AppCompatActivity {
             photos = list;
             pagerAdapter.submitList(list, this::showCarousel);
         });
+    }
+
+    // ---- Facts ----
+
+    /** "Tamiya · 1:35 · #35394", leaving out what isn't known. */
+    private String subtitle(ModelKit model) {
+        List<String> parts = new ArrayList<>();
+        if (model.brand != null) {
+            parts.add(model.brand);
+        }
+        if (model.scale != null) {
+            parts.add(model.scale);
+        }
+        if (model.kitNumber != null) {
+            parts.add(getString(R.string.kit_number_chip, model.kitNumber));
+        }
+        return TextUtils.join(" · ", parts);
+    }
+
+    /**
+     * Build diary: when it was started and finished, and how long it took. A kit past
+     * Unbuilt whose date isn't known says "Not set", so you can see it's missing.
+     */
+    private void showBuildDates(ModelKit model) {
+        BuildDiary.State state = BuildDiary.State.of(model);
+        boolean done = !model.wishlist && state.status == BuildStatus.COMPLETED;
+        boolean begun = !model.wishlist && state.status != BuildStatus.UNBUILT;
+        showFact(R.id.row_started, R.id.text_started, begun ? dateOrNotSet(state.started) : null);
+        showFact(R.id.row_finished, R.id.text_finished, done ? dateOrNotSet(state.finished) : null);
+        Integer days = begun ? BuildDiary.days(state, LocalDate.now()) : null;
+        ((TextView) findViewById(R.id.label_build_time)).setText(
+                done ? R.string.fact_build_time : R.string.fact_so_far);
+        showFact(R.id.row_build_time, R.id.text_build_time,
+                days != null ? DiaryText.daysText(this, days) : null);
+    }
+
+    private String dateOrNotSet(@Nullable Long epochDay) {
+        return epochDay != null ? DiaryText.longDate(this, epochDay) : getString(R.string.fact_not_set);
+    }
+
+    /** Fills one row of the list, or hides the whole row when there is no value. */
+    private void showFact(@IdRes int row, @IdRes int text, @Nullable String value) {
+        findViewById(row).setVisibility(value != null ? View.VISIBLE : View.GONE);
+        ((TextView) findViewById(text)).setText(value);
     }
 
     // ---- Photo carousel ----
@@ -271,7 +295,7 @@ public class ModelDetailActivity extends AppCompatActivity {
     // ---- Status, menu, delete, links ----
 
     /**
-     * Tapping the status chip: pick a stage and it's saved straight away, no Edit
+     * Tapping the Status row: pick a stage and it's saved straight away, no Edit
      * screen. The diary dates follow (see BuildDiary.moveTo): starting records
      * today as the start, finishing records today as the end.
      */
@@ -302,6 +326,11 @@ public class ModelDetailActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_edit && current != null) {
+            startActivity(new Intent(this, AddEditModelActivity.class)
+                    .putExtra(AddEditModelActivity.EXTRA_MODEL_ID, current.id));
+            return true;
+        }
         if (item.getItemId() == R.id.action_delete && current != null) {
             deleteWithUndo();
             return true;

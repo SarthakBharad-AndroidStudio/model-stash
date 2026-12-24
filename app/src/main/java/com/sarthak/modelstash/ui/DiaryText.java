@@ -42,33 +42,6 @@ final class DiaryText {
         return "";
     }
 
-    /** The kit page's diary line, or "" for an Unbuilt kit. */
-    static String detailLine(Context context, ModelKit kit, LocalDate today) {
-        if (kit.wishlist) {
-            return "";
-        }
-        BuildDiary.State s = BuildDiary.State.of(kit);
-        Integer days = BuildDiary.days(s, today);
-        if (s.status == BuildStatus.IN_BUILD) {
-            if (s.started == null) {
-                return context.getString(R.string.diary_detail_started_unknown);
-            }
-            return context.getString(R.string.diary_detail_started, longDate(context, s.started),
-                    daysText(context, days != null ? days : 1));
-        }
-        if (s.status == BuildStatus.COMPLETED) {
-            if (s.started != null && s.finished != null) {
-                return context.getString(R.string.diary_detail_finished, longDate(context, s.started),
-                        longDate(context, s.finished), daysText(context, days != null ? days : 1));
-            }
-            if (s.finished != null) {
-                return context.getString(R.string.diary_detail_finished_only, longDate(context, s.finished));
-            }
-            return context.getString(R.string.diary_detail_finished_unknown);
-        }
-        return "";
-    }
-
     /** "13 days" / "1 day". */
     static String daysText(Context context, int days) {
         return context.getResources().getQuantityString(R.plurals.diary_days, days, days);

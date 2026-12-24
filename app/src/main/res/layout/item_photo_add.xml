@@ -5,9 +5,8 @@
     android:layout_width="132dp"
     android:layout_height="132dp"
     android:layout_marginEnd="10dp"
-    android:stateListAnimator="@null"
-    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-    app:cardCornerRadius="20dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+    app:cardCornerRadius="8dp"
     app:strokeColor="?attr/colorOutline"
     app:strokeWidth="1dp">
 

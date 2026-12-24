@@ -1,49 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Top of the diary: this year in builds, on the brand gradient like the Home card. -->
+<!-- Top of the diary: this year in builds. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="20dp"
-    android:layout_marginTop="4dp"
-    android:layout_marginBottom="8dp"
-    android:background="@drawable/bg_hero"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="20dp">
 
     <TextView
         android:id="@+id/text_year"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceDisplaySmall"
-        android:textColor="@color/brand_cream" />
+        android:textAppearance="?attr/textAppearanceHeadlineLarge" />
 
-    <TextView
-        android:id="@+id/text_year_counts"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/group_year"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="@color/brand_cream" />
+        android:layout_marginTop="12dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start"
+            android:orientation="vertical"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:id="@+id/text_year_finished"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.ModelStash.Stat"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/diary_finished_hint"
+                android:textAppearance="@style/TextAppearance.ModelStash.CoverMeta"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start"
+            android:orientation="vertical"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:id="@+id/text_year_started"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.ModelStash.Stat"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/diary_started_hint"
+                android:textAppearance="@style/TextAppearance.ModelStash.CoverMeta"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start"
+            android:orientation="vertical"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:id="@+id/text_year_bench"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.ModelStash.Stat"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/status_in_build"
+                android:textAppearance="@style/TextAppearance.ModelStash.CoverMeta"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+    </LinearLayout>
 
     <TextView
         android:id="@+id/text_year_average"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:alpha="0.75"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="@color/brand_cream" />
+        android:layout_marginTop="12dp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <!-- Shown instead of the counts while the diary is still empty -->
+    <!-- Shown instead of the numbers while the diary is still empty -->
     <TextView
         android:id="@+id/text_empty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:alpha="0.85"
         android:lineSpacingMultiplier="1.15"
         android:text="@string/diary_empty"
         android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="@color/brand_cream"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:visibility="gone" />
 </LinearLayout>

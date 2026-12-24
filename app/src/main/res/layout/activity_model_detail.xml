@@ -17,7 +17,7 @@
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsing"
             android:layout_width="match_parent"
-            android:layout_height="380dp"
+            android:layout_height="460dp"
             android:fitsSystemWindows="true"
             app:collapsedTitleTextAppearance="@style/TextAppearance.ModelStash.TitleLarge"
             app:collapsedTitleTextColor="?attr/colorOnSurface"
@@ -50,42 +50,72 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="140dp"
+                android:background="@drawable/scrim_top"
+                android:fitsSystemWindows="true" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
                 android:layout_gravity="bottom"
                 android:background="@drawable/scrim_bottom" />
 
-            <!-- The label of the photo on screen, and one dot per photo -->
+            <!-- Over the fade: the photo's label and dots, then the kit's name -->
             <LinearLayout
-                android:id="@+id/photo_overlay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginBottom="14dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/text_photo_badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_photo_badge_surface"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:textAppearance="?attr/textAppearanceLabelMedium"
-                    android:textColor="?attr/colorOnSurface" />
-
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingBottom="20dp">
 
                 <LinearLayout
-                    android:id="@+id/dots_photos"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/photo_overlay"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal" />
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/text_photo_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_photo_badge_surface"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <LinearLayout
+                        android:id="@+id/dots_photos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/text_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="4"
+                    android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+                <!-- "Tamiya · 1:35 · #35394" -->
+                <TextView
+                    android:id="@+id/text_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <com.google.android.material.appbar.MaterialToolbar
@@ -101,153 +131,164 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="112dp"
+        android:paddingBottom="32dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp">
+            android:orientation="vertical">
+            <View style="@style/Widget.ModelStash.Hairline" />
 
-            <TextView
-                android:id="@+id/text_name"
+            <!-- The only row you can tap: it opens the status picker -->
+            <LinearLayout
+                android:id="@+id/row_status"
+                style="@style/Widget.ModelStash.FactRow"
+                android:background="?attr/selectableItemBackground"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_status"
+                    style="@style/Widget.ModelStash.FactLabel"
+                    android:text="@string/fact_status" />
+
+                <TextView
+                    android:id="@+id/text_status"
+                    style="@style/Widget.ModelStash.FactValue" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <!-- Build diary: hidden for unbuilt and wishlist kits -->
+            <LinearLayout
+                android:id="@+id/row_started"
+                style="@style/Widget.ModelStash.FactRow"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_started"
+                    style="@style/Widget.ModelStash.FactLabel"
+                    android:text="@string/diary_started_hint" />
+
+                <TextView
+                    android:id="@+id/text_started"
+                    style="@style/Widget.ModelStash.FactValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/row_finished"
+                style="@style/Widget.ModelStash.FactRow"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_finished"
+                    style="@style/Widget.ModelStash.FactLabel"
+                    android:text="@string/diary_finished_hint" />
+
+                <TextView
+                    android:id="@+id/text_finished"
+                    style="@style/Widget.ModelStash.FactValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/row_build_time"
+                style="@style/Widget.ModelStash.FactRow"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_build_time"
+                    style="@style/Widget.ModelStash.FactLabel"
+                    android:text="@string/fact_build_time" />
+
+                <TextView
+                    android:id="@+id/text_build_time"
+                    style="@style/Widget.ModelStash.FactValue" />
+            </LinearLayout>
+
+            <View style="@style/Widget.ModelStash.Hairline" />
+
+            <LinearLayout
+                android:id="@+id/row_price"
+                style="@style/Widget.ModelStash.FactRow"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_price"
+                    style="@style/Widget.ModelStash.FactLabel"
+                    android:text="@string/fact_price" />
+
+                <TextView
+                    android:id="@+id/text_price"
+                    style="@style/Widget.ModelStash.FactValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/row_added"
+                style="@style/Widget.ModelStash.FactRow">
+
+                <TextView
+                    android:id="@+id/label_added"
+                    style="@style/Widget.ModelStash.FactLabel"
+                    android:text="@string/fact_added" />
+
+                <TextView
+                    android:id="@+id/text_added"
+                    style="@style/Widget.ModelStash.FactValue" />
+            </LinearLayout>
+
+            <View style="@style/Widget.ModelStash.Hairline" />
+
+            <LinearLayout
+                android:id="@+id/section_description"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp">
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chips_info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_scale"
-                    style="@style/Widget.Material3.Chip.Assist"
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:clickable="false"
-                    android:focusable="false" />
+                    android:text="@string/description_label"
+                    android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_brand"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:clickable="false"
-                    android:focusable="false" />
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_number"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:clickable="false"
-                    android:focusable="false" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_price"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:clickable="false"
-                    android:focusable="false" />
-
-                <!-- The only chip you can tap: it opens the status picker. -->
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_status"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:chipIcon="@drawable/ic_edit"
-                    app:chipIconSize="16dp" />
-
-            </com.google.android.material.chip.ChipGroup>
-
-            <!-- Build diary: "Started 3 December 2026 · Finished 15 December 2026 · 13 days" -->
-            <TextView
-                android:id="@+id/text_build_dates"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:drawablePadding="8dp"
-                android:gravity="center_vertical"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorPrimary"
-                android:visibility="gone"
-                app:drawableStartCompat="@drawable/ic_diary"
-                app:drawableTint="?attr/colorPrimary" />
-
-            <TextView
-                android:id="@+id/text_added"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_description"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:stateListAnimator="@null">
-
-                <LinearLayout
+                <TextView
+                    android:id="@+id/text_description"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/description_label"
-                        android:textAppearance="@style/TextAppearance.ModelStash.Overline"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
-
-                    <TextView
-                        android:id="@+id/text_description"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:lineSpacingMultiplier="1.15"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textIsSelectable="true" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textIsSelectable="true" />
+            </LinearLayout>
 
             <!-- Wishlist kits only: "I bought it" moves the kit into the catalogue -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_move_to_stash"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="24dp"
                 android:text="@string/move_to_stash"
                 android:visibility="gone"
                 app:icon="@drawable/ic_check" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_scalemates"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
+                style="@style/Widget.ModelStash.Button.Outlined"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="16dp"
                 android:text="@string/view_on_scalemates"
                 android:visibility="gone"
                 app:icon="@drawable/ic_open" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fab_edit"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="20dp"
-        android:text="@string/edit"
-        android:textColor="?attr/colorOnPrimary"
-        app:backgroundTint="?attr/colorPrimary"
-        app:icon="@drawable/ic_edit"
-        app:iconTint="?attr/colorOnPrimary" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

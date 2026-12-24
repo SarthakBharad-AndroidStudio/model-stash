@@ -5,12 +5,16 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,10 +25,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.TextInputEditText;
-import com.sarthak.modelstash.MainActivity;
 import com.sarthak.modelstash.R;
 import com.sarthak.modelstash.data.ModelKit;
 import com.sarthak.modelstash.util.BuildStatus;
@@ -35,13 +38,14 @@ import com.sarthak.modelstash.util.ModelSort;
 import java.util.List;
 
 /**
- * Tab 2: every model as a photo grid, with search, sorting and a clear "do I own it?" answer.
- * Hold a card to select several (set status, delete). The "Search stash" shortcut
+ * Tab 2: every model as a grid of covers, with search, stage tabs, sorting and a clear "do I own it?" answer.
+ * Hold a cover to select several (set status, delete). The "Search stash" shortcut
  * lands here with the keyboard up.
  */
 public class CatalogueFragment extends Fragment {
 
     private MainViewModel viewModel;
+    private TextView totalText;
     private MaterialCardView statusCard;
     private ImageView statusIcon;
     private TextView statusText;
@@ -59,11 +63,11 @@ public class CatalogueFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
-        MainActivity activity = (MainActivity) requireActivity();
 
         TextInputEditText searchInput = view.findViewById(R.id.input_search);
-        ChipGroup sortChips = view.findViewById(R.id.chips_sort);
-        ChipGroup stageChips = view.findViewById(R.id.chips_stage);
+        MaterialButton sortButton = view.findViewById(R.id.button_sort);
+        TabLayout stageTabs = view.findViewById(R.id.tabs_stage);
+        totalText = view.findViewById(R.id.text_total);
         statusCard = view.findViewById(R.id.card_status);
         statusIcon = view.findViewById(R.id.icon_status);
         statusText = view.findViewById(R.id.text_status);
@@ -72,15 +76,10 @@ public class CatalogueFragment extends Fragment {
 
         ModelAdapter adapter = new ModelAdapter(R.layout.item_model_grid,
                 (model, photo) -> ModelDetailActivity.start(requireActivity(), model.id, photo));
-        grid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        grid.setLayoutManager(new GridLayoutManager(
+                requireContext(), getResources().getInteger(R.integer.grid_columns)));
         grid.setAdapter(adapter);
         selection = new KitSelection(this, adapter, false, savedInstanceState);
-        grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                activity.onContentScrolled(dy);
-            }
-        });
 
         // Search
         if (savedInstanceState == null) {
@@ -101,27 +100,45 @@ public class CatalogueFragment extends Fragment {
             }
         });
 
-        // Sort chips
-        sortChips.check(chipFor(viewModel.getSortMode()));
-        sortChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                return;
-            }
-            Haptics.tick(group);
-            viewModel.setSortMode(modeFor(checkedIds.get(0)));
-            grid.scrollToPosition(0);
+        // Sort order: a button that says the current one and opens the four choices
+        showSortMode(sortButton);
+        sortButton.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(requireContext(), sortButton);
+            menu.inflate(R.menu.menu_sort);
+            MenuItem current = menu.getMenu().findItem(menuItemFor(viewModel.getSortMode()));
+            current.setChecked(true);
+            menu.setOnMenuItemClickListener(item -> {
+                Haptics.tick(sortButton);
+                viewModel.setSortMode(modeFor(item.getItemId()));
+                showSortMode(sortButton);
+                grid.scrollToPosition(0);
+                return true;
+            });
+            menu.show();
         });
 
-        // Build-stage filter. The dashboard can set this before switching tabs,
-        // so the chips follow the view model rather than the other way round.
-        stageChips.check(stageChipFor(viewModel.getStatusFilter()));
-        stageChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                return;
+        // Build-stage tabs. Home can set the stage before switching tabs, so the
+        // selected one follows the view model rather than the other way round.
+        TabLayout.Tab initial = stageTabs.getTabAt(tabFor(viewModel.getStatusFilter()));
+        if (initial != null) {
+            initial.select();
+        }
+        stageTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                Haptics.tick(stageTabs);
+                viewModel.setStatusFilter(statusFor(tab.getPosition()));
+                grid.scrollToPosition(0);
             }
-            Haptics.tick(group);
-            viewModel.setStatusFilter(statusFor(checkedIds.get(0)));
-            grid.scrollToPosition(0);
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+                grid.smoothScrollToPosition(0);
+            }
         });
 
         viewModel.stats.observe(getViewLifecycleOwner(), stats -> totalOwned = stats.total);
@@ -176,76 +193,77 @@ public class CatalogueFragment extends Fragment {
         super.onDestroyView();
     }
 
-    private static int chipFor(ModelSort.Mode mode) {
+    /** "Sort: A–Z" on the button. */
+    private void showSortMode(MaterialButton button) {
+        button.setText(getString(R.string.sort_button, getString(labelFor(viewModel.getSortMode()))));
+    }
+
+    @StringRes
+    private static int labelFor(ModelSort.Mode mode) {
         switch (mode) {
             case NEWEST:
-                return R.id.chip_sort_newest;
+                return R.string.sort_newest;
             case SCALE:
-                return R.id.chip_sort_scale;
+                return R.string.sort_scale;
             case PRICE:
-                return R.id.chip_sort_price;
+                return R.string.sort_price;
             case NAME:
             default:
-                return R.id.chip_sort_name;
+                return R.string.sort_name;
         }
     }
 
-    private static int stageChipFor(int status) {
-        switch (status) {
-            case BuildStatus.UNBUILT:
-                return R.id.chip_stage_unbuilt;
-            case BuildStatus.IN_BUILD:
-                return R.id.chip_stage_in_build;
-            case BuildStatus.COMPLETED:
-                return R.id.chip_stage_completed;
+    @IdRes
+    private static int menuItemFor(ModelSort.Mode mode) {
+        switch (mode) {
+            case NEWEST:
+                return R.id.sort_newest;
+            case SCALE:
+                return R.id.sort_scale;
+            case PRICE:
+                return R.id.sort_price;
+            case NAME:
             default:
-                return R.id.chip_stage_all;
+                return R.id.sort_name;
         }
     }
 
-    private static int statusFor(int chipId) {
-        if (chipId == R.id.chip_stage_unbuilt) {
-            return BuildStatus.UNBUILT;
-        }
-        if (chipId == R.id.chip_stage_in_build) {
-            return BuildStatus.IN_BUILD;
-        }
-        if (chipId == R.id.chip_stage_completed) {
-            return BuildStatus.COMPLETED;
-        }
-        return MainViewModel.STATUS_ANY;
-    }
-
-    private static ModelSort.Mode modeFor(int chipId) {
-        if (chipId == R.id.chip_sort_newest) {
+    private static ModelSort.Mode modeFor(@IdRes int menuItem) {
+        if (menuItem == R.id.sort_newest) {
             return ModelSort.Mode.NEWEST;
         }
-        if (chipId == R.id.chip_sort_scale) {
+        if (menuItem == R.id.sort_scale) {
             return ModelSort.Mode.SCALE;
         }
-        if (chipId == R.id.chip_sort_price) {
+        if (menuItem == R.id.sort_price) {
             return ModelSort.Mode.PRICE;
         }
         return ModelSort.Mode.NAME;
     }
 
-    /** Colours and words the status card: neutral total, green "you own it", or red "you don't". */
+    /** Tab 0 is All; after it, one tab per stage in BuildStatus order (0, 1, 2). */
+    private static int tabFor(int status) {
+        return status == MainViewModel.STATUS_ANY ? 0 : BuildStatus.clamp(status) + 1;
+    }
+
+    private static int statusFor(int tab) {
+        return tab <= 0 ? MainViewModel.STATUS_ANY : BuildStatus.clamp(tab - 1);
+    }
+
+    /**
+     * The line above the grid ("You own 8 models", "Showing 3 of 8") and, while you
+     * search, the status card: green "you own it" or red "you don't".
+     */
     private void showOwnership(List<ModelKit> results) {
         String query = viewModel.getQuery().trim();
 
+        boolean narrowed = !query.isEmpty() || viewModel.getStatusFilter() != MainViewModel.STATUS_ANY;
+        totalText.setText(narrowed
+                ? getString(R.string.catalogue_filtered, results.size(), Math.max(totalOwned, results.size()))
+                : getResources().getQuantityString(R.plurals.catalogue_total, results.size(), results.size()));
+
+        statusCard.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
         if (query.isEmpty()) {
-            boolean filtered = viewModel.getStatusFilter() != MainViewModel.STATUS_ANY;
-            statusText.setText(filtered
-                    ? getString(R.string.catalogue_filtered, results.size(),
-                            Math.max(totalOwned, results.size()))
-                    : getResources().getQuantityString(
-                    R.plurals.catalogue_total, results.size(), results.size()));
-            paintStatus(MaterialColors.getColor(statusCard,
-                            com.google.android.material.R.attr.colorSurfaceContainer),
-                    MaterialColors.getColor(statusCard,
-                            com.google.android.material.R.attr.colorOnSurfaceVariant));
-            statusIcon.setVisibility(View.GONE);
-            addButton.setVisibility(View.GONE);
             return;
         }
 
