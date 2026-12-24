@@ -182,6 +182,8 @@ public class CatalogueFragment extends Fragment {
                 return R.id.chip_sort_newest;
             case SCALE:
                 return R.id.chip_sort_scale;
+            case PRICE:
+                return R.id.chip_sort_price;
             case NAME:
             default:
                 return R.id.chip_sort_name;
@@ -220,6 +222,9 @@ public class CatalogueFragment extends Fragment {
         }
         if (chipId == R.id.chip_sort_scale) {
             return ModelSort.Mode.SCALE;
+        }
+        if (chipId == R.id.chip_sort_price) {
+            return ModelSort.Mode.PRICE;
         }
         return ModelSort.Mode.NAME;
     }

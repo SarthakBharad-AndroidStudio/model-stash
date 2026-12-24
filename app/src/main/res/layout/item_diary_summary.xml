@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top of the diary: this year in builds, on the brand gradient like the Home card. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="20dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_hero"
+    android:orientation="vertical"
+    android:padding="22dp">
+
+    <TextView
+        android:id="@+id/text_year"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="?attr/textAppearanceDisplaySmall"
+        android:textColor="@color/brand_cream" />
+
+    <TextView
+        android:id="@+id/text_year_counts"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textColor="@color/brand_cream" />
+
+    <TextView
+        android:id="@+id/text_year_average"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:alpha="0.75"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@color/brand_cream" />
+
+    <!-- Shown instead of the counts while the diary is still empty -->
+    <TextView
+        android:id="@+id/text_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:alpha="0.85"
+        android:lineSpacingMultiplier="1.15"
+        android:text="@string/diary_empty"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@color/brand_cream"
+        android:visibility="gone" />
+</LinearLayout>

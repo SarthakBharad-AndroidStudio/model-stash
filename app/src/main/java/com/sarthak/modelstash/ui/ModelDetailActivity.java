@@ -30,13 +30,16 @@ import com.sarthak.modelstash.R;
 import com.sarthak.modelstash.data.ModelKit;
 import com.sarthak.modelstash.data.ModelPhoto;
 import com.sarthak.modelstash.data.ModelRepository;
+import com.sarthak.modelstash.util.BuildDiary;
 import com.sarthak.modelstash.util.BuildStatus;
 import com.sarthak.modelstash.util.Haptics;
 import com.sarthak.modelstash.util.InsetsHelper;
 import com.sarthak.modelstash.util.PhotoLabel;
+import com.sarthak.modelstash.util.Price;
 
 import java.io.File;
 import java.text.DateFormat;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -92,8 +95,10 @@ public class ModelDetailActivity extends AppCompatActivity {
         Chip scaleChip = findViewById(R.id.chip_scale);
         Chip brandChip = findViewById(R.id.chip_brand);
         Chip numberChip = findViewById(R.id.chip_number);
+        Chip priceChip = findViewById(R.id.chip_price);
         Chip statusChip = findViewById(R.id.chip_status);
         TextView added = findViewById(R.id.text_added);
+        TextView buildDates = findViewById(R.id.text_build_dates);
         View descriptionCard = findViewById(R.id.card_description);
         TextView description = findViewById(R.id.text_description);
         View scalematesButton = findViewById(R.id.button_scalemates);
@@ -156,6 +161,15 @@ public class ModelDetailActivity extends AppCompatActivity {
             boolean hasNumber = model.kitNumber != null;
             numberChip.setText(hasNumber ? getString(R.string.kit_number_chip, model.kitNumber) : "");
             numberChip.setVisibility(hasNumber ? View.VISIBLE : View.GONE);
+
+            boolean hasPrice = model.priceCents != null;
+            priceChip.setText(hasPrice ? Price.format(model.priceCents) : "");
+            priceChip.setVisibility(hasPrice ? View.VISIBLE : View.GONE);
+
+            // Build diary: when it was started and finished, and how long it took.
+            String diary = DiaryText.detailLine(this, model, LocalDate.now());
+            buildDates.setText(diary);
+            buildDates.setVisibility(diary.isEmpty() ? View.GONE : View.VISIBLE);
 
             added.setText(getString(R.string.added_on,
                     DateFormat.getDateInstance(DateFormat.LONG).format(new Date(model.createdAt))));
@@ -256,7 +270,11 @@ public class ModelDetailActivity extends AppCompatActivity {
 
     // ---- Status, menu, delete, links ----
 
-    /** Tapping the status chip: pick a stage and it's saved straight away, no Edit screen. */
+    /**
+     * Tapping the status chip: pick a stage and it's saved straight away, no Edit
+     * screen. The diary dates follow (see BuildDiary.moveTo): starting records
+     * today as the start, finishing records today as the end.
+     */
     private void chooseStatus(ModelKit model) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.change_status)
@@ -266,8 +284,9 @@ public class ModelDetailActivity extends AppCompatActivity {
                             if (which == model.buildStatus) {
                                 return; // tapped the stage it is already on
                             }
-                            model.buildStatus = which;
-                            repository.save(model, () -> Snackbar.make(findViewById(R.id.scroll),
+                            BuildDiary.State next = BuildDiary.moveTo(
+                                    BuildDiary.State.of(model), which, LocalDate.now());
+                            repository.setBuild(model.id, next, () -> Snackbar.make(findViewById(R.id.scroll),
                                     getString(R.string.status_saved, getString(BuildStatus.label(which))),
                                     Snackbar.LENGTH_SHORT).show());
                         })

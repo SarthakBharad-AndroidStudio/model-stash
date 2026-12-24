@@ -27,6 +27,11 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.CompositeDateValidator;
+import com.google.android.material.datepicker.DateValidatorPointBackward;
+import com.google.android.material.datepicker.DateValidatorPointForward;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
@@ -38,6 +43,7 @@ import com.sarthak.modelstash.data.ModelRepository;
 import com.sarthak.modelstash.scalemates.KitInfo;
 import com.sarthak.modelstash.scalemates.ScalematesFetcher;
 import com.sarthak.modelstash.scalemates.ScalematesParser;
+import com.sarthak.modelstash.util.BuildDiary;
 import com.sarthak.modelstash.util.BuildStatus;
 import com.sarthak.modelstash.util.DuplicateFinder;
 import com.sarthak.modelstash.util.FormSnapshot;
@@ -46,9 +52,11 @@ import com.sarthak.modelstash.util.InsetsHelper;
 import com.sarthak.modelstash.util.PhotoDraft;
 import com.sarthak.modelstash.util.PhotoLabel;
 import com.sarthak.modelstash.util.PhotoStorage;
+import com.sarthak.modelstash.util.Price;
 import com.sarthak.modelstash.util.ScaleFormat;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -75,6 +83,12 @@ public class AddEditModelActivity extends AppCompatActivity {
     private static final String STATE_NEW_PHOTOS = "new_photos";
     private static final String STATE_SCALEMATES_OPEN = "scalemates_open";
     private static final String STATE_BASELINE = "baseline";
+    private static final String STATE_STARTED = "build_started";
+    private static final String STATE_FINISHED = "build_finished";
+    private static final String STATE_FORM_STATUS = "form_status";
+    private static final String TAG_PICK_STARTED = "pick_started";
+    private static final String TAG_PICK_FINISHED = "pick_finished";
+    private static final long DAY_MS = 24L * 60 * 60 * 1000;
 
     /** One-tap suggestions under the scale field: the most common kit scales. */
     private static final String[] COMMON_SCALES = {"1:24", "1:35", "1:48", "1:72", "1:144", "1:350", "1:700"};
@@ -82,13 +96,21 @@ public class AddEditModelActivity extends AppCompatActivity {
     private TextInputLayout linkLayout;
     private TextInputLayout nameLayout;
     private TextInputLayout scaleLayout;
+    private TextInputLayout priceLayout;
     private TextInputEditText linkInput;
     private TextInputEditText nameInput;
     private TextInputEditText scaleInput;
     private TextInputEditText brandInput;
     private TextInputEditText kitNumberInput;
+    private TextInputEditText priceInput;
     private TextInputEditText descriptionInput;
     private ChipGroup statusChips;
+    private View buildDatesRow;
+    private TextInputLayout startedLayout;
+    private TextInputLayout finishedLayout;
+    private TextInputEditText startedInput;
+    private TextInputEditText finishedInput;
+    private TextView buildDaysText;
     private View statusGroup;
     private MaterialButton cameraButton;
     private MaterialButton galleryButton;
@@ -127,6 +149,16 @@ public class AddEditModelActivity extends AppCompatActivity {
     /** The form as it was when the screen opened; back compares against it (see hasUnsavedChanges). */
     @Nullable
     private FormSnapshot baseline;
+    /** Build diary dates on the form (epoch days, null = not set), saved with the kit. */
+    @Nullable
+    private Long startedDay;
+    @Nullable
+    private Long finishedDay;
+    /**
+     * The stage the dates were last worked out for. Picking a different chip moves
+     * the dates on (BuildDiary.moveTo); a chip merely being restored doesn't.
+     */
+    private int formStatus = BuildStatus.UNBUILT;
     /** Looking for "you already have this kit" right now (Save waits). */
     private boolean checkingDuplicates;
 
@@ -197,12 +229,20 @@ public class AddEditModelActivity extends AppCompatActivity {
         linkLayout = findViewById(R.id.layout_link);
         nameLayout = findViewById(R.id.layout_name);
         scaleLayout = findViewById(R.id.layout_scale);
+        priceLayout = findViewById(R.id.layout_price);
         linkInput = findViewById(R.id.input_link);
         nameInput = findViewById(R.id.input_name);
         scaleInput = findViewById(R.id.input_scale);
         brandInput = findViewById(R.id.input_brand);
         kitNumberInput = findViewById(R.id.input_kit_number);
+        priceInput = findViewById(R.id.input_price);
         statusChips = findViewById(R.id.chips_status);
+        buildDatesRow = findViewById(R.id.row_build_dates);
+        startedLayout = findViewById(R.id.layout_started);
+        finishedLayout = findViewById(R.id.layout_finished);
+        startedInput = findViewById(R.id.input_started);
+        finishedInput = findViewById(R.id.input_finished);
+        buildDaysText = findViewById(R.id.text_build_days);
         statusGroup = findViewById(R.id.group_status);
         descriptionInput = findViewById(R.id.input_description);
         cameraButton = findViewById(R.id.button_camera);
@@ -251,6 +291,7 @@ public class AddEditModelActivity extends AppCompatActivity {
         clearErrorWhenEdited(linkLayout, linkInput);
         clearErrorWhenEdited(nameLayout, nameInput);
         clearErrorWhenEdited(scaleLayout, scaleInput);
+        clearErrorWhenEdited(priceLayout, priceInput);
 
         cameraButton.setOnClickListener(v -> launchCamera());
         galleryButton.setOnClickListener(v -> launchGallery());
@@ -270,7 +311,11 @@ public class AddEditModelActivity extends AppCompatActivity {
                     savedInstanceState.getIntArray(STATE_PHOTO_LABELS));
             setScalematesOpen(savedInstanceState.getBoolean(STATE_SCALEMATES_OPEN));
             baseline = BundleCompat.getSerializable(savedInstanceState, STATE_BASELINE, FormSnapshot.class);
+            startedDay = savedInstanceState.containsKey(STATE_STARTED) ? savedInstanceState.getLong(STATE_STARTED) : null;
+            finishedDay = savedInstanceState.containsKey(STATE_FINISHED) ? savedInstanceState.getLong(STATE_FINISHED) : null;
+            formStatus = savedInstanceState.getInt(STATE_FORM_STATUS, BuildStatus.UNBUILT);
         }
+        setUpBuildDates();
 
         long modelId = getIntent().getLongExtra(EXTRA_MODEL_ID, 0);
         editMode = modelId != 0;
@@ -320,6 +365,13 @@ public class AddEditModelActivity extends AppCompatActivity {
         outState.putStringArrayList(STATE_NEW_PHOTOS, newPhotos);
         outState.putBoolean(STATE_SCALEMATES_OPEN, scalematesBody.getVisibility() == View.VISIBLE);
         outState.putSerializable(STATE_BASELINE, baseline);
+        if (startedDay != null) {
+            outState.putLong(STATE_STARTED, startedDay);
+        }
+        if (finishedDay != null) {
+            outState.putLong(STATE_FINISHED, finishedDay);
+        }
+        outState.putInt(STATE_FORM_STATUS, formStatus);
     }
 
     @Override
@@ -334,7 +386,8 @@ public class AddEditModelActivity extends AppCompatActivity {
     private FormSnapshot snapshot() {
         return new FormSnapshot(Arrays.asList(
                 text(nameInput), text(scaleInput), text(brandInput), text(kitNumberInput),
-                text(descriptionInput), text(linkInput)),
+                text(descriptionInput), text(linkInput), text(priceInput),
+                String.valueOf(startedDay), String.valueOf(finishedDay)),
                 draft.paths(), draft.labels(), checkedStatus());
     }
 
@@ -399,7 +452,13 @@ public class AddEditModelActivity extends AppCompatActivity {
         scaleInput.setText(model.scale);
         brandInput.setText(model.brand);
         kitNumberInput.setText(model.kitNumber);
+        priceInput.setText(Price.formatForEditing(model.priceCents)); // "24,99"; the field shows the €
+        // Dates first, then the chip: the chip listener then sees no change and leaves them alone.
+        startedDay = model.buildStarted;
+        finishedDay = model.buildFinished;
+        formStatus = BuildStatus.clamp(model.buildStatus);
         showStatus(model);
+        showBuildDates();
         descriptionInput.setText(model.description);
         linkInput.setText(model.sourceUrl);
         setScalematesOpen(model.sourceUrl != null);
@@ -669,6 +728,15 @@ public class AddEditModelActivity extends AppCompatActivity {
             scaleInput.requestFocus();
             return;
         }
+        if (BuildDiary.check(startedDay, finishedDay, LocalDate.now()) != BuildDiary.Problem.OK) {
+            finishedLayout.setError(getString(R.string.diary_error_dates)); // only the picker can cause this
+            return;
+        }
+        if (!Price.isValid(text(priceInput))) {
+            priceLayout.setError(getString(R.string.error_price));
+            priceInput.requestFocus();
+            return;
+        }
 
         // "You already have this kit?" Only asked when what identifies the kit changed:
         // always for a new kit, and for an existing one only if its name, brand, number
@@ -742,12 +810,16 @@ public class AddEditModelActivity extends AppCompatActivity {
         model.scale = emptyToNull(scale);
         model.brand = emptyToNull(text(brandInput));
         model.kitNumber = emptyToNull(text(kitNumberInput));
+        model.priceCents = Price.parse(text(priceInput)); // null = no price entered
         model.description = emptyToNull(text(descriptionInput));
         model.sourceUrl = ScalematesParser.extractKitUrl(text(linkInput));
         // Editing keeps the list it is already on; adding uses the tab you came from.
         model.wishlist = editing != null ? editing.wishlist : wishlistMode;
         // A wishlist kit has no build status; it starts at Unbuilt when you buy it.
         model.buildStatus = model.wishlist ? BuildStatus.UNBUILT : checkedStatus();
+        // Build diary dates, made to agree with the stage (none for a wishlist kit).
+        BuildDiary.normalize(new BuildDiary.State(model.buildStatus, startedDay, finishedDay), model.wishlist)
+                .applyTo(model);
         // model.photoPath is set by the repository: it is always the first photo (the cover).
 
         saved = true;
@@ -782,6 +854,113 @@ public class AddEditModelActivity extends AppCompatActivity {
                 statusChips.check(R.id.chip_status_unbuilt);
                 break;
         }
+    }
+
+    // ---- Build diary dates ----
+
+    private void setUpBuildDates() {
+        // Picking a stage moves the dates on, exactly like the status chip on a kit's page.
+        statusChips.setOnCheckedStateChangeListener((group, ids) -> {
+            int status = checkedStatus();
+            if (status == formStatus) {
+                return; // the same stage (or a chip restored after rotation): keep the dates
+            }
+            BuildDiary.State next = BuildDiary.moveTo(
+                    new BuildDiary.State(formStatus, startedDay, finishedDay), status, LocalDate.now());
+            startedDay = next.started;
+            finishedDay = next.finished;
+            formStatus = status;
+            showBuildDates();
+        });
+        startedInput.setOnClickListener(v -> pickDate(true));
+        finishedInput.setOnClickListener(v -> pickDate(false));
+        startedLayout.setEndIconOnClickListener(v -> {
+            startedDay = null;
+            showBuildDates();
+        });
+        finishedLayout.setEndIconOnClickListener(v -> {
+            finishedDay = null;
+            showBuildDates();
+        });
+        // A picker left open during a rotation is still there; give it back its listener.
+        reattachPicker(TAG_PICK_STARTED, true);
+        reattachPicker(TAG_PICK_FINISHED, false);
+        showBuildDates();
+    }
+
+    /** Shows the start date from On the bench on, the end date for Completed, and the build length. */
+    private void showBuildDates() {
+        int status = formStatus;
+        boolean started = status == BuildStatus.IN_BUILD || status == BuildStatus.COMPLETED;
+        boolean finished = status == BuildStatus.COMPLETED;
+        buildDatesRow.setVisibility(started ? View.VISIBLE : View.GONE);
+        finishedLayout.setVisibility(finished ? View.VISIBLE : View.GONE);
+        startedInput.setText(startedDay != null ? DiaryText.mediumDate(this, startedDay) : "");
+        finishedInput.setText(finishedDay != null ? DiaryText.mediumDate(this, finishedDay) : "");
+        startedLayout.setEndIconVisible(startedDay != null);
+        finishedLayout.setEndIconVisible(finishedDay != null);
+        finishedLayout.setError(null);
+        Integer days = BuildDiary.days(new BuildDiary.State(status, startedDay, finishedDay), LocalDate.now());
+        if (started && days != null) {
+            buildDaysText.setText(finished
+                    ? getString(R.string.diary_form_took, DiaryText.daysText(this, days))
+                    : getString(R.string.diary_form_so_far, DiaryText.daysText(this, days)));
+            buildDaysText.setVisibility(View.VISIBLE);
+        } else {
+            buildDaysText.setVisibility(View.GONE);
+        }
+    }
+
+    /** A calendar for one of the dates; it can't go past today, or cross the other date. */
+    private void pickDate(boolean start) {
+        if (getSupportFragmentManager().findFragmentByTag(start ? TAG_PICK_STARTED : TAG_PICK_FINISHED) != null) {
+            return; // already open (double tap)
+        }
+        long today = LocalDate.now().toEpochDay();
+        long min = !start && startedDay != null ? startedDay : Long.MIN_VALUE;
+        long max = start && finishedDay != null ? Math.min(finishedDay, today) : today;
+        List<CalendarConstraints.DateValidator> rules = new ArrayList<>();
+        rules.add(DateValidatorPointBackward.before(max * DAY_MS));
+        if (min != Long.MIN_VALUE) {
+            rules.add(DateValidatorPointForward.from(min * DAY_MS));
+        }
+        Long current = start ? startedDay : finishedDay;
+        long open = current != null ? current : max;
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(start ? R.string.diary_pick_started : R.string.diary_pick_finished)
+                .setSelection(open * DAY_MS) // the picker works in UTC midnight milliseconds
+                .setCalendarConstraints(new CalendarConstraints.Builder()
+                        .setOpenAt(open * DAY_MS)
+                        .setEnd(max * DAY_MS)
+                        .setValidator(CompositeDateValidator.allOf(rules))
+                        .build())
+                .build();
+        listenTo(picker, start);
+        picker.show(getSupportFragmentManager(), start ? TAG_PICK_STARTED : TAG_PICK_FINISHED);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void reattachPicker(String tag, boolean start) {
+        androidx.fragment.app.Fragment f = getSupportFragmentManager().findFragmentByTag(tag);
+        if (f instanceof MaterialDatePicker) {
+            listenTo((MaterialDatePicker<Long>) f, start);
+        }
+    }
+
+    private void listenTo(MaterialDatePicker<Long> picker, boolean start) {
+        picker.clearOnPositiveButtonClickListeners();
+        picker.addOnPositiveButtonClickListener(selection -> {
+            if (selection == null) {
+                return;
+            }
+            long day = Math.floorDiv(selection, DAY_MS);
+            if (start) {
+                startedDay = day;
+            } else {
+                finishedDay = day;
+            }
+            showBuildDates();
+        });
     }
 
     private int checkedStatus() {

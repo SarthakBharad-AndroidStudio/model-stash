@@ -9,16 +9,17 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Your stash as a spreadsheet. The first four columns (name, number, brand, scale)
- * are the ones CsvImport reads, so an exported file can be imported again; the
- * rest are there for you to read and sort in Excel / Sheets.
+ * Your stash as a spreadsheet. CsvImport reads every column back, so an exported
+ * file can be imported again as it was (everything except the photos).
+ * The price is written in euros with a dot, "24.99", whatever the phone's language.
  *
  * Plain Java (no Android classes), so it can be unit-tested on your PC.
  */
 public final class CsvExport {
 
     public static final String[] COLUMNS = {
-            "name", "number", "brand", "scale", "status", "list", "description", "link", "added"};
+            "name", "number", "brand", "scale", "price", "status", "started", "finished", "list",
+            "description", "link", "added"};
 
     private CsvExport() {
     }
@@ -37,8 +38,12 @@ public final class CsvExport {
             row.put("number", orEmpty(k.kitNumber));
             row.put("brand", orEmpty(k.brand));
             row.put("scale", orEmpty(k.scale));
+            row.put("price", Price.formatForCsv(k.priceCents)); // "24.99", euros
             int status = Math.max(0, Math.min(k.buildStatus, statusLabels.length - 1));
             row.put("status", k.wishlist || statusLabels.length == 0 ? "" : statusLabels[status]);
+            // Build diary dates, as yyyy-MM-dd like "added"; empty when not set.
+            row.put("started", k.buildStarted != null ? BuildDiary.date(k.buildStarted).toString() : "");
+            row.put("finished", k.buildFinished != null ? BuildDiary.date(k.buildFinished).toString() : "");
             row.put("list", k.wishlist ? wishLabel : ownedLabel);
             row.put("description", orEmpty(k.description));
             row.put("link", orEmpty(k.sourceUrl));

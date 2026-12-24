@@ -9,9 +9,12 @@ import androidx.core.util.Consumer;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.sarthak.modelstash.util.BuildDiary;
+import com.sarthak.modelstash.util.BuildStatus;
 import com.sarthak.modelstash.util.PhotoStorage;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -187,10 +190,29 @@ public class ModelRepository {
         });
     }
 
-    /** Bought it: moves a wishlist model into the owned catalogue. */
+    /** Bought it: moves a wishlist model into the owned catalogue, Unbuilt and with no diary dates. */
     public void moveToStash(ModelKit model, @Nullable Runnable onDone) {
         model.wishlist = false;
+        model.buildStatus = BuildStatus.UNBUILT;
+        model.buildStarted = null;
+        model.buildFinished = null;
         save(model, onDone);
+    }
+
+    // ---- Build diary ----
+
+    /**
+     * Sets one kit's stage and diary dates (work them out with BuildDiary.moveTo).
+     * Only those three columns are written, so nothing else about the kit can be
+     * overwritten by a stale copy. onDone runs on the main thread.
+     */
+    public void setBuild(long id, BuildDiary.State state, @Nullable Runnable onDone) {
+        AppDatabase.IO.execute(() -> {
+            dao.setBuild(id, state.status, state.started, state.finished);
+            if (onDone != null) {
+                mainThread.post(onDone);
+            }
+        });
     }
 
     /**
@@ -215,11 +237,24 @@ public class ModelRepository {
 
     // ---- Bulk actions (multi-select) ----
 
-    /** Sets the build stage of several owned kits at once. onDone runs on the main thread. */
+    /**
+     * Sets the build stage of several owned kits at once, filling in their diary
+     * dates the same way a single kit gets them (BuildDiary.moveTo, today's date).
+     * onDone runs on the main thread.
+     */
     public void setStatus(List<Long> ids, int status, @Nullable Runnable onDone) {
         List<Long> copy = new ArrayList<>(ids);
+        LocalDate today = LocalDate.now();
         AppDatabase.IO.execute(() -> {
-            dao.setStatus(copy, status);
+            db.runInTransaction(() -> {
+                for (ModelKit kit : dao.getByIds(copy)) {
+                    if (kit.wishlist) {
+                        continue;
+                    }
+                    BuildDiary.State next = BuildDiary.moveTo(BuildDiary.State.of(kit), status, today);
+                    dao.setBuild(kit.id, next.status, next.started, next.finished);
+                }
+            });
             if (onDone != null) {
                 mainThread.post(onDone);
             }

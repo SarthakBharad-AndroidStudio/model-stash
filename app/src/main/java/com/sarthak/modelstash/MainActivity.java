@@ -41,6 +41,7 @@ import com.sarthak.modelstash.ui.AddEditModelActivity;
 import com.sarthak.modelstash.ui.CatalogueFragment;
 import com.sarthak.modelstash.ui.DashboardFragment;
 import com.sarthak.modelstash.ui.DataTaskViewModel;
+import com.sarthak.modelstash.ui.DiaryActivity;
 import com.sarthak.modelstash.ui.MainViewModel;
 import com.sarthak.modelstash.ui.UndoDeleteSnackbar;
 import com.sarthak.modelstash.ui.WishlistFragment;
@@ -266,6 +267,10 @@ public class MainActivity extends AppCompatActivity {
         }
         if (item.getItemId() == R.id.action_data) {
             showDataMenu();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_diary) {
+            DiaryActivity.start(this);
             return true;
         }
         return super.onOptionsItemSelected(item);

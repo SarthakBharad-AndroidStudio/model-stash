@@ -63,12 +63,17 @@ public interface ModelDao {
     @Query("SELECT * FROM model_photos WHERE model_id IN (:ids) ORDER BY model_id, position")
     List<ModelPhoto> getPhotosFor(List<Long> ids);
 
-    /** Bulk "set build status"; wishlist kits are left alone (they have no status). */
-    @Query("UPDATE models SET build_status = :status WHERE wishlist = 0 AND id IN (:ids)")
-    int setStatus(List<Long> ids, int status);
+    /**
+     * One kit's build stage and diary dates together (see BuildDiary). Wishlist kits
+     * are left alone: they have no stage. Null dates are stored as "not set".
+     */
+    @Query("UPDATE models SET build_status = :status, build_started = :started, "
+            + "build_finished = :finished WHERE wishlist = 0 AND id = :id")
+    int setBuild(long id, int status, Long started, Long finished);
 
-    /** Bulk "bought them": wishlist kits become owned, starting at Unbuilt. */
-    @Query("UPDATE models SET wishlist = 0, build_status = 0 WHERE wishlist = 1 AND id IN (:ids)")
+    /** Bulk "bought them": wishlist kits become owned, starting at Unbuilt with no diary dates. */
+    @Query("UPDATE models SET wishlist = 0, build_status = 0, build_started = NULL, "
+            + "build_finished = NULL WHERE wishlist = 1 AND id IN (:ids)")
     int moveToStash(List<Long> ids);
 
     @Query("DELETE FROM model_photos WHERE model_id IN (:ids)")

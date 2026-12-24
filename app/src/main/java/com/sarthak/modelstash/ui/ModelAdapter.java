@@ -20,8 +20,10 @@ import com.google.android.material.card.MaterialCardView;
 import com.sarthak.modelstash.R;
 import com.sarthak.modelstash.data.ModelKit;
 import com.sarthak.modelstash.util.BuildStatus;
+import com.sarthak.modelstash.util.Price;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -37,6 +39,9 @@ import java.util.Set;
  * Optional multi-select (enableSelection): hold a card to start selecting, then
  * tap cards to add or remove them; selected cards show a tick. The selection
  * follows the list: kits that disappear (search, filter, deleted) drop out of it.
+ *
+ * The Catalogue and Wishlist grid card also has a line for the kit's build diary
+ * dates ("Started 3 Dec · day 5", "3 – 15 Dec · 13 days").
  */
 public class ModelAdapter extends ListAdapter<ModelKit, ModelAdapter.ViewHolder> {
 
@@ -58,6 +63,9 @@ public class ModelAdapter extends ListAdapter<ModelKit, ModelAdapter.ViewHolder>
                     && Objects.equals(a.brand, b.brand)
                     && Objects.equals(a.photoPath, b.photoPath)
                     && a.buildStatus == b.buildStatus   // the card shows the stage
+                    && Objects.equals(a.priceCents, b.priceCents) // and the price
+                    && Objects.equals(a.buildStarted, b.buildStarted)   // and the diary dates
+                    && Objects.equals(a.buildFinished, b.buildFinished)
                     && a.wishlist == b.wishlist
                     && a.createdAt == b.createdAt;
         }
@@ -186,16 +194,26 @@ public class ModelAdapter extends ListAdapter<ModelKit, ModelAdapter.ViewHolder>
     }
 
     /**
-     * The card's second line. The build stage is added only once it is past Unbuilt,
+     * The card's second line: "1:48 · Tamiya · 24,99 € · Completed". The price shows
+     * when you entered one. The build stage is added only once it is past Unbuilt,
      * so a shelf full of untouched kits doesn't repeat the same word on every card.
      */
     public static String meta(Context context, ModelKit model) {
-        String base = scaleAndBrand(model);
-        if (model.wishlist || BuildStatus.clamp(model.buildStatus) == BuildStatus.UNBUILT) {
-            return base;
+        StringBuilder line = new StringBuilder(scaleAndBrand(model));
+        if (model.priceCents != null) {
+            appendPart(line, Price.format(model.priceCents));
         }
-        String stage = context.getString(BuildStatus.label(model.buildStatus));
-        return base.isEmpty() ? stage : base + " · " + stage;
+        if (!model.wishlist && BuildStatus.clamp(model.buildStatus) != BuildStatus.UNBUILT) {
+            appendPart(line, context.getString(BuildStatus.label(model.buildStatus)));
+        }
+        return line.toString();
+    }
+
+    private static void appendPart(StringBuilder line, String part) {
+        if (line.length() > 0) {
+            line.append(" · ");
+        }
+        line.append(part);
     }
 
     /** The same name on the card's photo and the detail screen's photo links the two for the animation. */
@@ -249,6 +267,13 @@ public class ModelAdapter extends ListAdapter<ModelKit, ModelAdapter.ViewHolder>
         String meta = meta(holder.itemView.getContext(), model);
         holder.meta.setText(meta);
         holder.meta.setVisibility(meta.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+        if (holder.dates != null) {
+            // Invisible rather than gone, so every card in a Catalogue row keeps the same height.
+            String dates = DiaryText.cardLine(holder.itemView.getContext(), model, LocalDate.now());
+            holder.dates.setText(dates);
+            holder.dates.setVisibility(!dates.isEmpty() ? View.VISIBLE
+                    : model.wishlist ? View.GONE : View.INVISIBLE); // wishlist cards never have dates
+        }
         ViewCompat.setTransitionName(holder.photo, photoTransitionName(model.id));
         loadPhoto(holder.photo, model);
         showChecked(holder, model);
@@ -283,12 +308,16 @@ public class ModelAdapter extends ListAdapter<ModelKit, ModelAdapter.ViewHolder>
         final ImageView photo;
         final TextView name;
         final TextView meta;
+        /** Only in the grid card (Catalogue, Wishlist); null in the dashboard's carousel card. */
+        @androidx.annotation.Nullable
+        final TextView dates;
 
         ViewHolder(View itemView) {
             super(itemView);
             photo = itemView.findViewById(R.id.image_photo);
             name = itemView.findViewById(R.id.text_name);
             meta = itemView.findViewById(R.id.text_meta);
+            dates = itemView.findViewById(R.id.text_dates);
         }
     }
 }

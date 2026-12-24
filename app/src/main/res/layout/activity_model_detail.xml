@@ -145,6 +145,14 @@
                     android:clickable="false"
                     android:focusable="false" />
 
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_price"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:focusable="false" />
+
                 <!-- The only chip you can tap: it opens the status picker. -->
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_status"
@@ -155,6 +163,20 @@
                     app:chipIconSize="16dp" />
 
             </com.google.android.material.chip.ChipGroup>
+
+            <!-- Build diary: "Started 3 December 2026 · Finished 15 December 2026 · 13 days" -->
+            <TextView
+                android:id="@+id/text_build_dates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorPrimary"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_diary"
+                app:drawableTint="?attr/colorPrimary" />
 
             <TextView
                 android:id="@+id/text_added"

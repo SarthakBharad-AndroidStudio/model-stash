@@ -341,6 +341,25 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Price in euros. Comma or dot both work: 24,99 or 24.99 -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layout_price"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="@string/price_hint"
+                app:suffixText="@string/price_suffix">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/input_price"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="0123456789.,"
+                    android:inputType="numberDecimal"
+                    android:maxLength="12"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <!-- Hidden for wishlist kits: a kit you don't own yet has no build status. -->
             <LinearLayout
                 android:id="@+id/group_status"
@@ -386,6 +405,70 @@
                         android:layout_height="wrap_content"
                         android:text="@string/status_completed" />
                 </com.google.android.material.chip.ChipGroup>
+
+                <!-- Build diary dates. Filled in by themselves when you change the stage
+                     (today); tap one to pick another day, ✕ to clear it. -->
+                <LinearLayout
+                    android:id="@+id/row_build_dates"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_started"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/diary_started_hint"
+                        app:endIconContentDescription="@string/diary_clear_date"
+                        app:endIconDrawable="@drawable/ic_close"
+                        app:endIconMode="custom"
+                        app:startIconDrawable="@drawable/ic_diary">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_started"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:inputType="none"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layout_finished"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:hint="@string/diary_finished_hint"
+                        android:visibility="gone"
+                        app:endIconContentDescription="@string/diary_clear_date"
+                        app:endIconDrawable="@drawable/ic_close"
+                        app:endIconMode="custom"
+                        app:startIconDrawable="@drawable/ic_check">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/input_finished"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:inputType="none"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/text_build_days"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout

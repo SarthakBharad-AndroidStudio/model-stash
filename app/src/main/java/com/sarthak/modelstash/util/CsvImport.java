@@ -12,13 +12,15 @@ import java.util.Locale;
  * Reads a CSV file into models.
  *
  * Columns it understands (by header name; common spellings work too):
- *   name (required), number, brand, scale,
- *   status (Unbuilt / On the bench / Completed), list (Stash / Wishlist),
+ *   name (required), number, brand, scale, price (euros: 24,99 or 24.99),
+ *   status (Unbuilt / On the bench / Completed), started and finished (build
+ *   diary dates, yyyy-MM-dd), list (Stash / Wishlist),
  *   description (or notes), link (Scalemates URL), added (yyyy-MM-dd).
  * These are exactly the columns CsvExport writes, so an exported file is a
  * complete copy of your list (everything except the photos) and imports back
- * as it was. Any other column (price...) is ignored, so a spreadsheet you
- * already keep can be imported as it is.
+ * as it was. Any other column is ignored, so a spreadsheet you already keep can
+ * be imported as it is. A price that isn't readable is left empty; the row
+ * still comes in.
  *
  * Without a header row, the order name, number, brand, scale is assumed.
  *
@@ -97,6 +99,9 @@ public final class CsvImport {
                             model.wishlist = onWishlist;
                         }
                         break;
+                    case "price":
+                        model.priceCents = Price.parse(value); // null when it isn't a price
+                        break;
                     case "description":
                         model.description = value;
                         break;
@@ -106,14 +111,20 @@ public final class CsvImport {
                     case "added":
                         model.createdAt = dateOf(value);
                         break;
+                    case "started":
+                        model.buildStarted = dayOf(value);
+                        break;
+                    case "finished":
+                        model.buildFinished = dayOf(value);
+                        break;
                     default:
-                        break; // price and anything else: ignored on purpose
+                        break; // anything else: ignored on purpose
                 }
             }
             if (hasName) {
-                if (model.wishlist) {
-                    model.buildStatus = 0; // a kit you don't own yet has no build stage
-                }
+                // Stage and diary dates agree (an end date means Completed...); a kit
+                // you don't own yet has neither.
+                BuildDiary.normalize(BuildDiary.State.of(model), model.wishlist).applyTo(model);
                 models.add(model);
             }
         }
@@ -173,7 +184,35 @@ public final class CsvImport {
             case "date added":
             case "created":
                 return "added";
+            case "started":
+            case "start":
+            case "start date":
+            case "date started":
+            case "begun":
+                return "started";
+            case "finished":
+            case "finish":
+            case "end":
+            case "end date":
+            case "completed on":
+            case "date finished":
+            case "date completed":
+                return "finished";
+            case "price":
+            case "preis":
+            case "cost":
+            case "paid":
+            case "price paid":
+            case "purchase price":
+            case "amount":
+            case "eur":
+            case "€":
+                return "price";
             default:
+                // "Price (€)", "Price EUR", "Preis in €"...
+                if (h.startsWith("price") || h.startsWith("preis")) {
+                    return "price";
+                }
                 return h; // unknown column, ignored below
         }
     }
@@ -227,6 +266,15 @@ public final class CsvImport {
             return format.parse(value.trim()).getTime();
         } catch (ParseException | RuntimeException e) {
             return 0;
+        }
+    }
+
+    /** "2026-11-18" -> that day as an epoch day (see BuildDiary); null when it isn't a date. */
+    static Long dayOf(String value) {
+        try {
+            return java.time.LocalDate.parse(value.trim()).toEpochDay();
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 

@@ -52,6 +52,7 @@
     <string name="sort_name">A–Z</string>
     <string name="sort_newest">Newest</string>
     <string name="sort_scale">Scale</string>
+    <string name="sort_price">Price</string>
     <string name="filter_all">All</string>
     <plurals name="catalogue_total">
         <item quantity="one">You own %1$d model</item>
@@ -110,6 +111,9 @@
     <string name="scale_helper">Size compared to the real thing</string>
     <string name="brand_hint">Brand (optional)</string>
     <string name="kit_number_hint">Kit number (optional)</string>
+    <string name="price_hint">Price (optional)</string>
+    <string name="price_suffix">€</string>
+    <string name="error_price">Use a price like 24,99 or 24.99</string>
     <string name="description_hint">Description (optional)</string>
     <string name="save">Save to stash</string>
     <string name="save_to_wishlist">Save to wishlist</string>
@@ -250,4 +254,48 @@
         <item quantity="other">%d kits moved to your stash</item>
     </plurals>
 
+    <!-- Build diary -->
+    <string name="diary_title">Build diary</string>
+    <plurals name="diary_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="diary_card_started">Started %1$s · day %2$d</string>
+    <string name="diary_card_finished">%1$s · %2$s</string>
+    <string name="diary_card_finished_only">Finished %1$s</string>
+    <string name="diary_detail_started">Started %1$s · on the bench for %2$s</string>
+    <string name="diary_detail_started_unknown">On the bench · start date not set</string>
+    <string name="diary_detail_finished">Started %1$s · finished %2$s · built in %3$s</string>
+    <string name="diary_detail_finished_only">Finished %1$s</string>
+    <string name="diary_detail_finished_unknown">Completed · dates not set</string>
+    <string name="diary_started_hint">Started</string>
+    <string name="diary_finished_hint">Finished</string>
+    <string name="diary_clear_date">Clear date</string>
+    <string name="diary_pick_started">When did you start it?</string>
+    <string name="diary_pick_finished">When did you finish it?</string>
+    <string name="diary_form_took">Built in %1$s</string>
+    <string name="diary_form_so_far">On the bench for %1$s</string>
+    <string name="diary_error_dates">The finish can\'t be before the start, or in the future</string>
+    <string name="diary_empty">Nothing here yet. Set a kit to On the bench when you start building it, and to Completed when it\'s done: every start and finish lands here.</string>
+    <string name="diary_summary_counts">%1$s · %2$s · %3$s</string>
+    <plurals name="diary_summary_finished">
+        <item quantity="one">%d finished</item>
+        <item quantity="other">%d finished</item>
+    </plurals>
+    <plurals name="diary_summary_started">
+        <item quantity="one">%d started</item>
+        <item quantity="other">%d started</item>
+    </plurals>
+    <plurals name="diary_summary_bench">
+        <item quantity="one">%d on the bench</item>
+        <item quantity="other">%d on the bench</item>
+    </plurals>
+    <string name="diary_summary_average">Average build: %1$s</string>
+    <plurals name="diary_month_count">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="diary_entry_started">Started</string>
+    <string name="diary_entry_finished">Finished · built in %1$s</string>
+    <string name="diary_entry_finished_plain">Finished</string>
 </resources>
