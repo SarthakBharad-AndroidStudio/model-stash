@@ -7,6 +7,12 @@
         android:icon="@drawable/ic_import_export"
         android:title="@string/data_title"
         app:showAsAction="ifRoom" />
+    <!-- Account and online backup -->
+    <item
+        android:id="@+id/action_account"
+        android:icon="@drawable/ic_account"
+        android:title="@string/account_menu"
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_appearance"
         android:icon="@drawable/ic_contrast"

@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.google.services) // turns app/google-services.json into resources (1.10)
 }
 
 android {
@@ -12,8 +13,8 @@ android {
         applicationId = "com.sarthak.modelstash"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
-        versionName = "1.9"
+        versionCode = 11
+        versionName = "1.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -50,6 +51,16 @@ dependencies {
     implementation(libs.glide)
     implementation("androidx.core:core-splashscreen:1.0.1") // launch screen with the logo
     implementation("androidx.viewpager2:viewpager2:1.1.0")
+
+    // Accounts and online backup (1.10): Firebase sign-in + Firestore, Google sign-in through
+    // Credential Manager, and WorkManager to run the backup in the background
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
+    implementation(libs.androidx.work.runtime)
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

@@ -34,6 +34,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+import com.sarthak.modelstash.ui.AccountActivity;
 import com.sarthak.modelstash.ui.AddEditModelActivity;
 import com.sarthak.modelstash.ui.CatalogueFragment;
 import com.sarthak.modelstash.ui.DashboardFragment;
@@ -223,7 +224,23 @@ public class MainActivity extends AppCompatActivity {
         }
         if (savedInstanceState == null) {
             handleShortcut(getIntent());
+            offerWaitingRestore();
         }
+    }
+
+    /**
+     * Signed in on this phone (for example, Android restored the app with its sign-in
+     * on a new phone) but the restore offer was never answered: automatic backup is
+     * waiting for that, so say so, with a shortcut to the Account screen.
+     */
+    private void offerWaitingRestore() {
+        if (!AccountActivity.needsRestoreDecision(this)) {
+            return;
+        }
+        Snackbar.make(findViewById(R.id.main), R.string.restore_waiting, Snackbar.LENGTH_INDEFINITE)
+                .setAnchorView(bottomBar)
+                .setAction(R.string.restore_open, v -> startActivity(AccountActivity.intent(this, true)))
+                .show();
     }
 
     @Override
@@ -272,6 +289,10 @@ public class MainActivity extends AppCompatActivity {
         }
         if (item.getItemId() == R.id.action_data) {
             showDataMenu();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_account) {
+            startActivity(AccountActivity.intent(this, false));
             return true;
         }
         return super.onOptionsItemSelected(item);

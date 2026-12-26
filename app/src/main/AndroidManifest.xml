@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Only used when you tap "Fetch details" for a Scalemates link. -->
+    <!-- Scalemates "Fetch details", and the online backup (Firebase) when you're signed in. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- The camera is optional: the app still installs on devices without one. -->
@@ -45,6 +45,13 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Account and online backup (1.10) -->
+        <activity
+            android:name=".ui.AccountActivity"
+            android:exported="false"
+            android:label="@string/account_title"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.BrandsActivity"

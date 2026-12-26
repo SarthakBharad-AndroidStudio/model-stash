@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Account and online backup (1.10). Kept in their own file so strings.xml stays as it was. -->
+<resources>
+    <string name="account_title">Account</string>
+    <string name="account_menu">Account and backup</string>
+
+    <!-- Signed out -->
+    <string name="account_intro_title">Back up your list</string>
+    <string name="account_intro_body">Sign in to keep a copy of your kit list online. It\'s saved automatically after every change, and you can restore it on a new phone. Photos stay on this phone and aren\'t backed up.</string>
+    <string name="account_google">Continue with Google</string>
+    <string name="account_or">or</string>
+    <string name="account_email_hint">Email</string>
+    <string name="account_password_hint">Password</string>
+    <string name="account_password_rules">At least 15 characters. A short sentence works well.</string>
+    <string name="account_sign_in">Sign in</string>
+    <string name="account_create">Create account</string>
+    <string name="account_switch_to_create">New here? Create an account</string>
+    <string name="account_switch_to_sign_in">Already have an account? Sign in</string>
+    <string name="account_forgot">Forgot password?</string>
+    <string name="account_privacy_note">Your account and backup are stored with Google Firebase. Only you can read your backup.</string>
+
+    <!-- Email confirmation -->
+    <string name="account_verify_title">Confirm your email</string>
+    <string name="account_verify_body">We sent a link to %1$s. Open it, then come back here. Backup starts once your email is confirmed.</string>
+    <string name="account_verify_done">I\'ve confirmed it</string>
+    <string name="account_verify_resend">Send the email again</string>
+    <string name="account_verify_sent">Sent. Check your inbox, and the spam folder.</string>
+    <string name="account_verify_not_yet">Not confirmed yet. Open the link in the email, then try again.</string>
+
+    <!-- Signed in -->
+    <string name="account_signed_in_as">Signed in as %1$s</string>
+    <string name="account_method_google">With Google</string>
+    <string name="account_method_password">With email and password</string>
+    <string name="account_backup_label">Backup</string>
+    <string name="account_status_never">Not backed up yet</string>
+    <string name="account_status_done">Backed up %1$s · %2$s</string>
+    <plurals name="account_kits">
+        <item quantity="one">%d kit</item>
+        <item quantity="other">%d kits</item>
+    </plurals>
+    <string name="account_status_running">Backing up…</string>
+    <string name="account_status_pending">Backing up as soon as there\'s a connection</string>
+    <string name="account_status_undecided">Automatic backup starts once you\'ve chosen whether to restore your existing backup.</string>
+    <string name="account_status_too_large">Your list is too large for the online backup. Export it as a CSV instead.</string>
+    <string name="account_status_failed">The last backup didn\'t work. It tries again after your next change.</string>
+    <string name="account_paused_other_phone">Backup paused: %1$s saved a newer backup %2$s. Restore it here, or replace it with this phone\'s list.</string>
+    <string name="account_paused_other_phone_unknown">another phone</string>
+    <string name="account_paused_empty">Backup paused: this phone has no kits, and your backup has some. Restore them, or replace the backup with this empty list.</string>
+    <string name="account_paused_restore">Restore it here</string>
+    <string name="account_paused_replace">Use this phone\'s list</string>
+    <string name="account_retry">Try again</string>
+    <string name="account_restore">Restore from backup</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_delete">Delete account</string>
+
+    <!-- Restore offer -->
+    <string name="restore_title">Restore your backup?</string>
+    <string name="restore_body">Your backup has %1$s, saved %2$s on %3$s. Kits already on this phone are skipped, and photos aren\'t part of the backup.</string>
+    <string name="restore_yes">Restore</string>
+    <string name="restore_no">Don\'t restore</string>
+    <string name="restore_later">Later</string>
+    <string name="restore_none">There\'s no backup for this account yet. This phone\'s list will be backed up now.</string>
+    <string name="restore_done">%1$s restored</string>
+    <string name="restore_done_skipped">%1$s restored · %2$s already here</string>
+    <string name="restore_replace_title">Replace your backup?</string>
+    <string name="restore_replace_body">Your backup (%1$s) will be replaced with this phone\'s list (%2$s). This can\'t be undone.</string>
+    <string name="restore_replace_yes">Replace backup</string>
+    <string name="restore_waiting">Your online backup is waiting: choose whether to restore it.</string>
+    <string name="restore_open">Open</string>
+
+    <!-- Sign out / delete -->
+    <string name="sign_out_title">Sign out?</string>
+    <string name="sign_out_body">Your kits stay on this phone. Automatic backup stops until you sign in again.</string>
+    <string name="delete_account_title">Delete your account?</string>
+    <string name="delete_account_body">Your online backup and your account are deleted for good. The kits on this phone stay. To confirm it\'s you, you\'ll sign in once more.</string>
+    <string name="delete_account_done">Account deleted. Your kits are still on this phone.</string>
+    <string name="reauth_title">Confirm your password</string>
+    <string name="reauth_confirm">Confirm</string>
+
+    <!-- Password reset -->
+    <string name="reset_sent">If there\'s an account for %1$s, a link to choose a new password is on its way.</string>
+    <string name="reset_need_email">Type your email first, then tap Forgot password.</string>
+
+    <!-- Form checks -->
+    <string name="account_error_email">That doesn\'t look like an email address</string>
+    <string name="account_error_password_short">At least 15 characters, please</string>
+    <string name="account_error_password_long">At most 128 characters</string>
+    <string name="account_error_password_empty">Type your password</string>
+
+    <!-- Errors -->
+    <string name="account_error_network">No connection. Try again when you\'re online.</string>
+    <string name="account_error_too_many">Too many attempts. Wait a few minutes and try again.</string>
+    <string name="account_error_weak_password">Firebase found that password too weak. Choose a longer one.</string>
+    <string name="account_error_email_in_use">There\'s already an account with this email. Sign in instead, or use Continue with Google if you made it that way.</string>
+    <string name="account_error_reauth">For your safety, sign in once more and try again.</string>
+    <string name="account_error_disabled">This account was deleted or switched off.</string>
+    <string name="account_error_credentials">Email or password is wrong.</string>
+    <string name="account_error_denied">The backup server refused the request. Sign out and in again.</string>
+    <string name="account_error_google">Google sign-in didn\'t work. Try again.</string>
+    <string name="account_error_no_google_account">No Google account on this phone. Add one in the phone\'s settings, or use email.</string>
+    <string name="account_error_generic">Something went wrong. Try again.</string>
+</resources>

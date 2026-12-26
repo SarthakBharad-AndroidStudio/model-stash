@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// Model Stash 1.10: security rules for Cloud Firestore.
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+//
+// The only data is one document per account: backups/{user id}.
+// - Only the signed-in owner can read, write or delete their own document.
+// - Email accounts must have confirmed their address (Google accounts always have).
+// - Writes must look exactly like what the app writes: known fields only, the
+//   right types and sizes, and the server's own time in updatedAt.
+// Everything else in the database is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.email_verified == true;
+    }
+
+    function isValidBackup() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['format', 'csv', 'csvGzip', 'kitCount', 'hash',
+                               'deviceId', 'deviceName', 'appVersion', 'updatedAt'])
+          && d.keys().hasAll(['format', 'kitCount', 'hash', 'deviceId', 'updatedAt'])
+          && d.format == 'model-stash-csv-1'
+          && d.kitCount is int && d.kitCount >= 0 && d.kitCount <= 200000
+          && d.hash is string && d.hash.size() == 64
+          && d.deviceId is string && d.deviceId.size() <= 64
+          && (!('deviceName' in d) || (d.deviceName is string && d.deviceName.size() <= 100))
+          && (!('appVersion' in d) || d.appVersion is int)
+          && d.updatedAt == request.time
+          && (('csv' in d) != ('csvGzip' in d))
+          && (!('csv' in d) || d.csv is string)
+          && (!('csvGzip' in d) || d.csvGzip is bytes);
+    }
+
+    match /backups/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create, update: if isOwner(uid) && isValidBackup();
+      allow delete: if isOwner(uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

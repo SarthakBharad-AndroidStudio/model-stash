@@ -62,3 +62,9 @@ lint/reports/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Firebase config (1.10): app/google-services.json stays on your PC only.
+# It holds no password, but keeping it out of a public repo avoids secret-scanner
+# alerts and makes the project harder to misuse. Download it again from the
+# Firebase console on a new computer.
+google-services.json

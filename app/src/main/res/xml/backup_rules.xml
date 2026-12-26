@@ -3,8 +3,12 @@
     Android's automatic Google backup (Android 11 and older). It only keeps up to
     25 MB per app, so it takes the kit list and settings but not the photos.
     In the app, Import & export saves the list as a CSV you keep yourself.
+    cloud_backup.xml (the online backup's state, see account/BackupPrefs) is left
+    out so a restored phone gets a new device id and the restore offer.
 -->
 <full-backup-content>
     <include domain="database" path="." />
     <include domain="sharedpref" path="." />
+    <!-- Online backup state belongs to this install: a new phone gets the restore offer -->
+    <exclude domain="sharedpref" path="cloud_backup.xml" />
 </full-backup-content>

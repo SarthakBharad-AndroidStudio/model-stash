@@ -8,6 +8,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.sarthak.modelstash.account.BackupScheduler;
 import com.sarthak.modelstash.data.ModelRepository;
 import com.sarthak.modelstash.util.AppShortcuts;
 import com.sarthak.modelstash.util.PhotoStorage;
@@ -16,7 +17,9 @@ import com.sarthak.modelstash.util.ThemePrefs;
 /**
  * Runs once when the app process starts: applies the saved appearance (dark by
  * default), gives every screen the same full-screen wipe, publishes the
- * long-press shortcuts and tidies up photo files nothing uses any more.
+ * long-press shortcuts, tidies up photo files nothing uses any more, and starts
+ * watching the kit list for the automatic online backup (only does anything
+ * while someone is signed in: see BackupScheduler).
  */
 public class ModelStashApp extends Application {
 
@@ -29,6 +32,7 @@ public class ModelStashApp extends Application {
         // Files left behind by an interrupted undo or save. Only ones older than a day,
         // so a photo on an add screen that is still open is never touched.
         ModelRepository.get(this).sweepOrphanPhotos(PhotoStorage.folder(this), 24L * 60 * 60 * 1000);
+        BackupScheduler.watchLocalChanges(this);
     }
 
     /**

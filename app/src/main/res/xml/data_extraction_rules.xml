@@ -4,15 +4,19 @@
     phone take. The cloud backup is capped at 25 MB, so it gets the kit list and
     settings only; a direct phone-to-phone transfer has no such cap and takes the
     photos too. In the app, Import & export saves the list as a CSV you keep yourself.
+    cloud_backup.xml (the online backup's state, see account/BackupPrefs) is left
+    out so a new phone gets a new device id and the restore offer.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="." />
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="cloud_backup.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
         <include domain="sharedpref" path="." />
         <include domain="file" path="photos/" />
+        <exclude domain="sharedpref" path="cloud_backup.xml" />
     </device-transfer>
 </data-extraction-rules>
